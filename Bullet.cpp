@@ -8,7 +8,7 @@
 namespace
 {
 	const float DEREAT_POSITION = 700.0f;
-	const float DESTROI_TIME = 0.5f;
+	const float DESTROI_TIME = 0.2f;
 	const float EXPLOSION_ENABLE_DELAY_FRAMES = 0.01f;
 	const float GRAVITY = 0.005f;
 }

@@ -117,24 +117,16 @@ void Vehicle::CalculateSlideVector(GameObject* terget, Transform mytf, XMVECTOR&
 
 	if (dot < 0.0f)
 	{
-		if (terget->GetObjectName() == "Car")
+		if (terget->GetObjectName() == "Obstacle")
 		{
-			Car* carTerget = (Car*)terget;
-			float totalMass = mass + carTerget->GetWeight();
-			XMVECTOR corrention = XMVectorScale(normal, dot);
-			ret = XMVectorSubtract(ret, XMVectorScale(corrention, carTerget->GetWeight() / totalMass));
-		}
-		else if (terget->GetObjectName() == "TankBody")
-		{
-			TankBody* tankTerget = (TankBody*)terget;
-			float totalMass = mass + tankTerget->GetWeight();
-			XMVECTOR corrention = XMVectorScale(normal, dot);
-			ret = XMVectorSubtract(ret, XMVectorScale(corrention, tankTerget->GetWeight() /totalMass));
-
+			ret = XMVectorSubtract(ret, XMVectorScale(normal, dot));
 		}
 		else
 		{
-			ret = XMVectorSubtract(ret, XMVectorScale(normal, dot));
+			Vehicle* tankTerget = (Vehicle*)terget;
+			float totalMass = mass + tankTerget->GetWeight();
+			XMVECTOR corrention = XMVectorScale(normal, dot);
+			ret = XMVectorSubtract(ret, XMVectorScale(corrention, tankTerget->GetWeight() / totalMass));
 		}
 	}
 }

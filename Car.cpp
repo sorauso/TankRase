@@ -41,7 +41,7 @@ void Car::Initialize()
 	const float AC_MAX = ((rand() % 600) + 1500) * 0.001f;
 	const float B_MAX = ((rand() % 500) + 500) * 0.001f;
 	const float VW = ((rand() % 500) + 500) * 0.001f;
-	myStates = CAR_STATES(rot, AC, DEC, AC_MAX,B_MAX,VW);
+	myStates = VEHICLE_STATES(rot, AC, DEC, AC_MAX,B_MAX,VW);
 
 	const float sPosX = (rand() % 40) + 200;
 	const float sPosZ = (rand() % 40) + 200;
@@ -54,7 +54,6 @@ void Car::Initialize()
 	isHitExplosion = false;
 
 	pHitTeaget = nullptr;
-	isFlying = false;
 
 
 	gravity = 9.8f;
@@ -82,20 +81,17 @@ void Car::Update()
 	AcceleWerk();
 	if (pHitTeaget != nullptr)
 	{
-		if (!isFlying)
+		if (isHitExplosion)
 		{
-			if (isHitExplosion)
-			{
-				XMFLOAT3 tPosF3 = pHitTeaget->GetPosition();
-				tPosF3.y = tPosF3.y - 10;
-				XMVECTOR tPosVC = XMLoadFloat3(&tPosF3);
-				XMVECTOR myPosVC = XMLoadFloat3(&transform_.position_);
-				XMVECTOR vecT = myPosVC - tPosVC;
-				vecT = XMVector3Normalize(vecT);
-				myPosVC = vecT * EXPLOSION_KNOCKBACK_FORCE * Timer::GetDeltaTime();
-				Vt += myPosVC;
-				isFlying = true;
-			}
+			XMFLOAT3 tPosF3 = pHitTeaget->GetPosition();
+			tPosF3.y = tPosF3.y - 10;
+			XMVECTOR tPosVC = XMLoadFloat3(&tPosF3);
+			XMVECTOR myPosVC = XMLoadFloat3(&transform_.position_);
+			XMVECTOR vecT = myPosVC - tPosVC;
+			vecT = XMVector3Normalize(vecT);
+			myPosVC = vecT * EXPLOSION_KNOCKBACK_FORCE * Timer::GetDeltaTime();
+			myPosVC *= 0.1f;
+			Vt += myPosVC;
 		}
 	}
 	transform_.position_ = MovingVectorCreation(transform_, Vt);
@@ -165,10 +161,7 @@ void Car::HandRing()
 			aRotY = 0.0f;
 		}
 	}
-	if (!isFlying)
-	{
-		transform_.rotate_.y += aRotY;
-	}
+	transform_.rotate_.y += aRotY;
 }
 
 void Car::AcceleWerk()

@@ -74,6 +74,7 @@ void TankBody::Initialize()
 	turretDirection = XMFLOAT3(0,0,0);
 	Vt = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 	aRotY = 0;
+	myStates = VEHICLE_STATES(ROTATE_ROTATION_Y_MAX_SPEED, ACCELERATION, DECELERATION, ACCELERTION_MAX, BACK_ACCELERTION_MAX, WEIGHT);
 
 	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
 	int hGroundModel = pGround->GetModelHundle();    //モデル番号を取得
@@ -146,11 +147,6 @@ void TankBody::OnCollision(GameObject* pTarget)
 		return;
 	}
 	CalculateSlideVector(pTarget, transform_, Vt, WEIGHT);
-}
-
-float TankBody::GetWeight()
-{
-	return WEIGHT;
 }
 
 void TankBody::SetTpsRotCamera()
@@ -237,8 +233,8 @@ void TankBody::UpdateTurret()
 			turretDirection.x = 0.0;
 		}
 	}
-	assert(Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turretDirection.x, 0, 0)));
-	assert(Model::RotationBonePosition(hModel_, "Head", XMFLOAT3(0, turretDirection.y, 0)));
+	Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turretDirection.x, 0, 0));
+	Model::RotationBonePosition(hModel_, "Head", XMFLOAT3(0, turretDirection.y, 0));
 }
 
 void TankBody::Fire()
