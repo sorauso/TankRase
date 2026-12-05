@@ -101,5 +101,9 @@ public:
 	//引数：data	必要なものをまとめたデータ
 	void RayCast(RayCastData *data);
 
+	//BVHを使った軽量なレイキャスト（レイを飛ばして当たり判定）
+	//引数：data	必要なものをまとめたデータ
+	void BVHRayCast(RayCastData* data);
+
 };
 

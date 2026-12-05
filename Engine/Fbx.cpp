@@ -178,3 +178,13 @@ void Fbx::RayCast(RayCastData * data)
 		parts_[i]->RayCast(data);
 	}
 }
+
+//BVHレイキャスト（レイを飛ばして当たり判定）
+void Fbx::BVHRayCast(RayCastData* data)
+{
+	//すべてのパーツと判定
+	for (int i = 0; i < parts_.size(); i++)
+	{
+		parts_[i]->BVHRayCast(data);
+	}
+}
