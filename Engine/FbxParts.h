@@ -199,5 +199,8 @@ public:
 
 	//BVH‚ğ¶¬‚·‚é
 	void BuildBVH();
+
+private: 
+	void BuildBVHNode(int stert,int count);
 };
 

@@ -88,6 +88,7 @@ void TankBody::Initialize()
 	transform_.position_.y = 0 - data1.dist;
 
 	//Model::SetAnimFrame(hModel_, 0, 100, 1);
+	Model::BuildBVH(hGroundModel);
 }
 
 void TankBody::Update()

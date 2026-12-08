@@ -3,6 +3,7 @@
 #include "Global.h"
 #include "Direct3D.h"
 #include "Camera.h"
+#include <algorithm>
 
 //コンストラクタ
 FbxParts::FbxParts():
@@ -802,5 +803,70 @@ void FbxParts::BVHRayCast(RayCastData* data)
 
 void FbxParts::BuildBVH()
 {
+	for (DWORD i = 0; i < materialCount_; i++)
+	{
+		//そのマテリアルのポリゴン毎
+		for (DWORD j = 0; j < pMaterial_[i].polygonCount; j++)
+		{
+			BVHPolygon push;
+			push.vertexIndices[0] = ppIndexData_[i][j * 3 + 0];
+			push.vertexIndices[1] = ppIndexData_[i][j * 3 + 1];
+			push.vertexIndices[2] = ppIndexData_[i][j * 3 + 2];
 
+			XMFLOAT3 ver[3];
+			ver[0] = pVertexData_[push.vertexIndices[0]].position;
+			ver[1] = pVertexData_[push.vertexIndices[1]].position;
+			ver[2] = pVertexData_[push.vertexIndices[2]].position;
+
+			XMFLOAT3 p3 = XMFLOAT3(ver[0].x + ver[1].x + ver[2].x, ver[0].y + ver[1].y + ver[2].y, ver[0].z + ver[1].z + ver[2].z);
+			p3 = XMFLOAT3(p3.x / 3, p3.y / 3, p3.z / 3);
+			push.center = p3;
+
+			bvhPolygons_.push_back(push);
+		}
+	}
+	BuildBVHNode(0, bvhPolygons_.size());
+}
+
+void FbxParts::BuildBVHNode(int stert, int count)
+{
+	XMFLOAT3 max, min;
+	auto it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(),[](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x;});
+	max.x = it.center.x;
+	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
+	max.y = it.center.y;
+	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
+	max.z = it.center.z;
+
+	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x > b.center.x; });
+	min.x = it.center.x;
+	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y > b.center.y; });
+	min.y = it.center.y;
+	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z > b.center.z; });
+	min.z = it.center.z;
+
+	XMFLOAT3 dist = XMFLOAT3(max.x - min.x, max.y - min.y, max.z - min.z);
+
+	if (dist.x > dist.y && dist.x > dist.z)
+	{
+		std::sort(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x; });
+	}
+	if (dist.y > dist.x && dist.y > dist.z)
+	{
+		std::sort(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
+	}
+	if(dist.z > dist.y && dist.z > dist.x)
+	{
+		std::sort(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
+	}
+
+	BVHNode push;
+	bvhNodes_.push_back(push);
+
+
+	if (push.polygonCount <= 8)
+	{
+		return;
+	}
+	BuildBVHNode(push.polygonStart, push.polygonCount);
 }
