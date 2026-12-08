@@ -799,3 +799,8 @@ void FbxParts::BVHRayCast(RayCastData* data)
 		}
 	}
 }
+
+void FbxParts::BuildBVH()
+{
+
+}

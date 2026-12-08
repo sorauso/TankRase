@@ -119,4 +119,6 @@ namespace Model
 	//引数：data	必要なものをまとめたデータ
 	void BVHRayCast(int handle, RayCastData* data);
 
+	//BVHを生成する
+	void BuildBVH(int handle);
 };

@@ -105,5 +105,7 @@ public:
 	//引数：data	必要なものをまとめたデータ
 	void BVHRayCast(RayCastData* data);
 
+	//BVHを生成する
+	void BuildBVH();
 };
 

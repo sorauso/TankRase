@@ -188,3 +188,13 @@ void Fbx::BVHRayCast(RayCastData* data)
 		parts_[i]->BVHRayCast(data);
 	}
 }
+
+//BVH‚ğ¶¬‚·‚é
+void Fbx::BuildBVH()
+{
+	//ƒp[ƒc‚²‚Æ‚ÉBVH‚ğ¶¬
+	for (int i = 0; i < parts_.size(); i++)
+	{
+		parts_[i]->BuildBVH();
+	}
+}

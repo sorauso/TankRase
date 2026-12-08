@@ -218,4 +218,10 @@ namespace Model
 
 		_datas[handle]->pFbx->BVHRayCast(data);
 	}
+
+	//BVH‚ð¶¬‚·‚é
+	void BuildBVH(int handle)
+	{
+		_datas[handle]->pFbx->BuildBVH();
+	}
 }

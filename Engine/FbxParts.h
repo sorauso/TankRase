@@ -4,6 +4,7 @@
 #include <DirectXMath.h>
 #include "Texture.h"
 #include "Transform.h"
+#include <vector>
 
 using namespace DirectX;
 
@@ -72,6 +73,24 @@ class FbxParts
 		float*		pBoneWeight;	// ボーンの重み
 	};
 
+	//BVH要のポリゴンデータ
+	struct BVHPolygon
+	{
+		DWORD vertexIndices[3];		//既存の頂点並列へのインデックス
+		XMFLOAT3 center;	        //三角形の重心
+	};
+
+	//BVH要のノードデータ
+	struct BVHNode
+	{
+		XMFLOAT3 min;			//AABBの最小座標
+		XMFLOAT3 max;			//AABBの最大座標
+		int leftIndex;			//左の子ノードの番号
+		int rightIndex;			//右の子ノードの番号
+		int polygonStart;		//ポリゴン配列内の開始位置
+		int polygonCount;		//ポリゴン配列内の個数
+	};
+
 
 
 	//各データの個数
@@ -107,7 +126,9 @@ class FbxParts
 	Bone*			pBoneArray_;	// 各関節の情報
 	Weight*			pWeightArray_;	// ウェイト情報（頂点の対する各関節の影響度合い）
 
-
+	//BVHのデータ配列
+	std::vector<BVHPolygon> bvhPolygons_;
+	std::vector<BVHNode> bvhNodes_;
 
 	/////////privateな関数（Init関数から呼ばれる）//////////////////////////
 	void InitVertex(fbxsdk::FbxMesh * mesh);	//頂点バッファ準備
@@ -175,5 +196,8 @@ public:
 	//BVHを使った軽量なレイキャスト（レイを飛ばして当たり判定）
 	//引数：data	必要なものをまとめたデータ
 	void BVHRayCast(RayCastData* data);
+
+	//BVHを生成する
+	void BuildBVH();
 };
 
