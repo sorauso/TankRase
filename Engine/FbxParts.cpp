@@ -828,45 +828,54 @@ void FbxParts::BuildBVH()
 	BuildBVHNode(0, bvhPolygons_.size());
 }
 
-void FbxParts::BuildBVHNode(int stert, int count)
+int FbxParts::BuildBVHNode(int stert, int count)
 {
 	XMFLOAT3 max, min;
-	auto it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(),[](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x;});
+	auto it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x;});
 	max.x = it.center.x;
-	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
+	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
 	max.y = it.center.y;
-	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
+	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
 	max.z = it.center.z;
 
-	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x > b.center.x; });
+	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x > b.center.x; });
 	min.x = it.center.x;
-	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y > b.center.y; });
+	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y > b.center.y; });
 	min.y = it.center.y;
-	it = *std::max_element(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z > b.center.z; });
+	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z > b.center.z; });
 	min.z = it.center.z;
 
 	XMFLOAT3 dist = XMFLOAT3(max.x - min.x, max.y - min.y, max.z - min.z);
 
 	if (dist.x > dist.y && dist.x > dist.z)
 	{
-		std::sort(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x; });
+		std::sort(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x; });
 	}
 	if (dist.y > dist.x && dist.y > dist.z)
 	{
-		std::sort(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
+		std::sort(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
 	}
 	if(dist.z > dist.y && dist.z > dist.x)
 	{
-		std::sort(bvhPolygons_.begin(), bvhPolygons_.end(), [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
+		std::sort(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
 	}
 
 	BVHNode push;
-	bvhNodes_.push_back(push);
-
+	push.max = max;
+	push.min = min;
+	push.polygonStart = stert;
+	push.polygonCount = count;
+	int ret = bvhNodes_.size();
 
 	if (push.polygonCount <= 8)
 	{
-		return;
+		push.leftIndex = -1;
+		push.rightIndex = -1;
+		bvhNodes_.push_back(push);
+		return -1;
 	}
-	BuildBVHNode(push.polygonStart, push.polygonCount);
+	push.leftIndex = BuildBVHNode(push.polygonStart, push.polygonCount / 2);
+	push.rightIndex = BuildBVHNode(push.polygonStart + push.polygonCount / 2, push.polygonCount / 2);
+	bvhNodes_.push_back(push);
+	return ret;
 }

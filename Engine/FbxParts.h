@@ -201,6 +201,6 @@ public:
 	void BuildBVH();
 
 private: 
-	void BuildBVHNode(int stert,int count);
+	int BuildBVHNode(int stert,int count);
 };
 
