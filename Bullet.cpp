@@ -109,7 +109,7 @@ bool Bullet::OnProjectileImpact()
 	startPos.y = 0;
 	data1.start = startPos;           //レイの発射位置
 	data1.dir = XMFLOAT3(0, -1, 0);    //レイの方向
-	Model::RayCast(hGroundModel, &data1); //レイを発射
+	Model::BVHRayCast(hGroundModel, &data1); //レイを発射
 	if (transform_.position_.y < 0 - data1.dist && not inExplosion)
 	{
 		return true;

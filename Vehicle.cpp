@@ -50,7 +50,7 @@ void Vehicle::RotationBody(Transform& tra, XMVECTOR& ret)
 	startPos.y = 0;
 	data1.start = startPos;           //レイの発射位置
 	data1.dir = XMFLOAT3(0, -1, 0);    //レイの方向
-	Model::RayCast(hGroundModel, &data1); //レイを発射
+	Model::BVHRayCast(hGroundModel, &data1); //レイを発射
 
 	XMFLOAT3 n = data1.normalVector;
 

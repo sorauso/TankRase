@@ -78,6 +78,8 @@ class FbxParts
 	{
 		DWORD vertexIndices[3];		//既存の頂点並列へのインデックス
 		XMFLOAT3 center;	        //三角形の重心
+		XMFLOAT3 min;			//AABB生成用のポリゴンの最小座標
+		XMFLOAT3 max;			//AABB生成用のポリゴンの最大座標
 	};
 
 	//BVH要のノードデータ
@@ -129,6 +131,7 @@ class FbxParts
 	//BVHのデータ配列
 	std::vector<BVHPolygon> bvhPolygons_;
 	std::vector<BVHNode> bvhNodes_;
+	int matherNode;
 
 	/////////privateな関数（Init関数から呼ばれる）//////////////////////////
 	void InitVertex(fbxsdk::FbxMesh * mesh);	//頂点バッファ準備
@@ -202,5 +205,7 @@ public:
 
 private: 
 	int BuildBVHNode(int stert,int count);
+	void RayCastAABB(RayCastData* data, const BVHNode& node);
+	void RayCastPolygon(RayCastData* data, const BVHNode& node);
 };
 

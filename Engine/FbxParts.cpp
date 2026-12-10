@@ -4,6 +4,7 @@
 #include "Direct3D.h"
 #include "Camera.h"
 #include <algorithm>
+#include <iostream> 
 
 //コンストラクタ
 FbxParts::FbxParts():
@@ -759,46 +760,8 @@ void FbxParts::RayCast(RayCastData * data)
 void FbxParts::BVHRayCast(RayCastData* data)
 {
 	data->hit = FALSE;
-
-	//マテリアル毎
-	for (DWORD i = 0; i < materialCount_; i++)
-	{
-		//そのマテリアルのポリゴン毎
-		for (DWORD j = 0; j < pMaterial_[i].polygonCount; j++)
-		{
-			//3頂点
-			XMFLOAT3 ver[3];
-			ver[0] = pVertexData_[ppIndexData_[i][j * 3 + 0]].position;
-			ver[1] = pVertexData_[ppIndexData_[i][j * 3 + 1]].position;
-			ver[2] = pVertexData_[ppIndexData_[i][j * 3 + 2]].position;
-
-			data->threeVertex[0] = ver[0];
-			data->threeVertex[1] = ver[1];
-			data->threeVertex[2] = ver[2];
-
-			XMFLOAT3 A = XMFLOAT3(ver[0].x - ver[1].x, ver[0].y - ver[1].y, ver[0].z - ver[1].z);
-			XMFLOAT3 B = XMFLOAT3(ver[0].x - ver[2].x, ver[0].y - ver[2].y, ver[0].z - ver[2].z);
-			XMVECTOR vec1 = XMLoadFloat3(&A);
-			XMVECTOR vec2 = XMLoadFloat3(&B);
-			XMVECTOR N = XMVector3Normalize(XMVector3Cross(vec1, vec2));
-
-			XMFLOAT3 outF3;
-			XMStoreFloat3(&outF3, N);
-
-			BOOL  hit = FALSE;
-			float dist = 0.0f;
-
-			hit = Direct3D::Intersect(data->start, data->dir, ver[0], ver[1], ver[2], &dist);
-
-
-			if (hit && dist < data->dist)
-			{
-				data->hit = TRUE;
-				data->dist = dist;
-				data->normalVector = outF3;
-			}
-		}
-	}
+	RayCastAABB(data, bvhNodes_[matherNode]);
+	int i = 0;
 }
 
 void FbxParts::BuildBVH()
@@ -822,42 +785,56 @@ void FbxParts::BuildBVH()
 			p3 = XMFLOAT3(p3.x / 3, p3.y / 3, p3.z / 3);
 			push.center = p3;
 
+			XMFLOAT3 pMax;
+			XMFLOAT3 pMin;
+			pMax.x = (std::max)({ ver[0].x, ver[1].x, ver[2].x });
+			pMax.y = (std::max)({ ver[0].y, ver[1].y, ver[2].y });
+			pMax.z = (std::max)({ ver[0].z, ver[1].z, ver[2].z });
+			pMin.x = (std::min)({ ver[0].x, ver[1].x, ver[2].x });
+			pMin.y = (std::min)({ ver[0].y, ver[1].y, ver[2].y });
+			pMin.z = (std::min)({ ver[0].z, ver[1].z, ver[2].z });
+			push.max = pMax;
+			push.min = pMin;
+
 			bvhPolygons_.push_back(push);
 		}
 	}
-	BuildBVHNode(0, bvhPolygons_.size());
+	matherNode = BuildBVHNode(0, bvhPolygons_.size());
 }
 
 int FbxParts::BuildBVHNode(int stert, int count)
 {
-	XMFLOAT3 max, min;
-	auto it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x;});
-	max.x = it.center.x;
-	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
-	max.y = it.center.y;
-	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
-	max.z = it.center.z;
+	auto begin = bvhPolygons_.begin() + stert;
+	auto end = begin + count;
 
-	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x > b.center.x; });
-	min.x = it.center.x;
-	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y > b.center.y; });
-	min.y = it.center.y;
-	it = *std::max_element(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z > b.center.z; });
-	min.z = it.center.z;
+	XMFLOAT3 max, min;
+	auto it = *std::max_element(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.max.x < b.max.x;});
+	max.x = it.max.x;
+	it = *std::max_element(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.max.y < b.max.y; });
+	max.y = it.max.y;
+	it = *std::max_element(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.max.z < b.max.z; });
+	max.z = it.max.z;
+
+	it = *std::max_element(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.min.x > b.min.x; });
+	min.x = it.min.x;
+	it = *std::max_element(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.min.y > b.min.y; });
+	min.y = it.min.y;
+	it = *std::max_element(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.min.z > b.min.z; });
+	min.z = it.min.z;
 
 	XMFLOAT3 dist = XMFLOAT3(max.x - min.x, max.y - min.y, max.z - min.z);
 
-	if (dist.x > dist.y && dist.x > dist.z)
+	if (dist.x >= dist.y && dist.x >= dist.z)
 	{
-		std::sort(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x; });
+		std::sort(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x; });
 	}
-	if (dist.y > dist.x && dist.y > dist.z)
+	else if (dist.y >= dist.x && dist.y >= dist.z)
 	{
-		std::sort(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
+		std::sort(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
 	}
-	if(dist.z > dist.y && dist.z > dist.x)
+	else if(dist.z >= dist.y && dist.z >= dist.x)
 	{
-		std::sort(&bvhPolygons_[stert], &bvhPolygons_[stert + count - 1], [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
+		std::sort(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.z < b.center.z; });
 	}
 
 	BVHNode push;
@@ -865,17 +842,150 @@ int FbxParts::BuildBVHNode(int stert, int count)
 	push.min = min;
 	push.polygonStart = stert;
 	push.polygonCount = count;
-	int ret = bvhNodes_.size();
 
-	if (push.polygonCount <= 8)
+	//↓ここマジックナンバー
+	if (push.polygonCount <= 30)
 	{
 		push.leftIndex = -1;
 		push.rightIndex = -1;
+		int ret = bvhNodes_.size();
 		bvhNodes_.push_back(push);
-		return -1;
+		return ret;
 	}
-	push.leftIndex = BuildBVHNode(push.polygonStart, push.polygonCount / 2);
-	push.rightIndex = BuildBVHNode(push.polygonStart + push.polygonCount / 2, push.polygonCount / 2);
+
+	int leftCount = count / 2;
+	int rightCount = count - leftCount;
+
+	push.leftIndex = BuildBVHNode(push.polygonStart, leftCount);
+	push.rightIndex = BuildBVHNode(push.polygonStart + leftCount, rightCount);
+	int ret = bvhNodes_.size();
 	bvhNodes_.push_back(push);
 	return ret;
+}
+
+void FbxParts::RayCastAABB(RayCastData* data, const BVHNode& node)
+{
+	XMFLOAT3 tMax = {};
+	XMFLOAT3 tMin = {};
+	if (data->dir.x == 0.0f)
+	{
+		if (data->start.x < node.min.x ||
+			data->start.x > node.max.x)
+			return;
+
+		tMin.x = -std::numeric_limits<float>::infinity();
+		tMax.x = std::numeric_limits<float>::infinity();
+	}
+	else
+	{
+		tMin.x = (node.min.x - data->start.x) / data->dir.x;
+		tMax.x = (node.max.x - data->start.x) / data->dir.x;
+
+		if (tMin.x > tMax.x)
+			std::swap(tMin.x, tMax.x);
+	}
+	if (data->dir.y == 0.0f)
+	{
+		if (data->start.y < node.min.y ||
+			data->start.y > node.max.y)
+			return;
+
+		tMin.y = -std::numeric_limits<float>::infinity();
+		tMax.y = std::numeric_limits<float>::infinity();
+	}
+	else
+	{
+		tMin.y = (node.min.y - data->start.y) / data->dir.y;
+		tMax.y = (node.max.y - data->start.y) / data->dir.y;
+
+		if (tMin.y > tMax.y)
+			std::swap(tMin.y, tMax.y);
+
+	}
+	if (data->dir.z == 0.0f)
+	{
+		if (data->start.z < node.min.z ||
+			data->start.z > node.max.z)
+			return;
+
+		tMin.z = -std::numeric_limits<float>::infinity();
+		tMax.z = std::numeric_limits<float>::infinity();
+	}
+	else
+	{
+		tMin.z = (node.min.z - data->start.z) / data->dir.z;
+		tMax.z = (node.max.z - data->start.z) / data->dir.z;
+
+		if (tMin.z > tMax.z)
+			std::swap(tMin.z, tMax.z);
+	}
+
+	if (tMin.x > tMax.x)
+		std::swap(tMin.x, tMax.x);
+	if (tMin.y > tMax.y)
+		std::swap(tMin.y, tMax.y);
+	if (tMin.z > tMax.z)
+		std::swap(tMin.z, tMax.z);
+
+	float tEnter = (std::max)({ tMin.x, tMin.y, tMin.z });
+	float tExit = (std::min)({ tMax.x, tMax.y, tMax.z });
+
+	if (tEnter < tExit && tExit > 0.0f)
+	{
+		if (node.leftIndex == -1)
+		{
+			RayCastPolygon(data, node);
+		}
+		else
+		{
+			RayCastAABB(data, bvhNodes_[node.leftIndex]);
+		}
+		if (node.rightIndex == -1)
+		{
+			RayCastPolygon(data, node);
+		}
+		else
+		{
+			RayCastAABB(data, bvhNodes_[node.rightIndex]);
+		}
+		int num = 0;;
+	}
+	return;
+}
+
+void FbxParts::RayCastPolygon(RayCastData* data, const BVHNode& node)
+{
+	for (int i = node.polygonStart;i < node.polygonStart + node.polygonCount;i++)
+	{
+		XMFLOAT3 ver[3];
+		ver[0] = pVertexData_[bvhPolygons_[i].vertexIndices[0]].position;
+		ver[1] = pVertexData_[bvhPolygons_[i].vertexIndices[1]].position;
+		ver[2] = pVertexData_[bvhPolygons_[i].vertexIndices[2]].position;
+
+		data->threeVertex[0] = ver[0];
+		data->threeVertex[1] = ver[1];
+		data->threeVertex[2] = ver[2];
+
+		XMFLOAT3 A = XMFLOAT3(ver[0].x - ver[1].x, ver[0].y - ver[1].y, ver[0].z - ver[1].z);
+		XMFLOAT3 B = XMFLOAT3(ver[0].x - ver[2].x, ver[0].y - ver[2].y, ver[0].z - ver[2].z);
+		XMVECTOR vec1 = XMLoadFloat3(&A);
+		XMVECTOR vec2 = XMLoadFloat3(&B);
+		XMVECTOR N = XMVector3Normalize(XMVector3Cross(vec1, vec2));
+
+		XMFLOAT3 outF3;
+		XMStoreFloat3(&outF3, N);
+
+		BOOL  hit = FALSE;
+		float dist = 0.0f;
+
+		hit = Direct3D::Intersect(data->start, data->dir, ver[0], ver[1], ver[2], &dist);
+
+
+		if (hit && dist < data->dist)
+		{
+			data->hit = TRUE;
+			data->dist = dist;
+			data->normalVector = outF3;
+		}
+	}
 }

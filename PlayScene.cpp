@@ -30,7 +30,7 @@ void PlayScene::Initialize()
 	Instantiate<TankBody>(this);
 	landmarkMother = Instantiate<LandmarkMother>(this);
 	Instantiate<UI>(this);
-	for (int i = 0;i < 16;i++)
+	for (int i = 0;i < 50;i++)
 	{
 		Car* car = Instantiate<Car>(this);
 		car->SetCarNunber(i+1);

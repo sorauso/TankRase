@@ -15,6 +15,7 @@ void Ground::Initialize()
 	hModel_ = Model::Load("Ground.fbx");
 	assert(hModel_ >= 0);
 	transform_.scale_ = XMFLOAT3(10,10,10);
+	Model::BuildBVH(hModel_);
 }
 
 void Ground::Update()

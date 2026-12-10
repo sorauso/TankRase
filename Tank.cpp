@@ -25,7 +25,7 @@ namespace
 
 	const float ACCELERATION = 0.01f;
 	const float DECELERATION = 0.01f;
-	const float ACCELERTION_MAX = 2.0f;
+	const float ACCELERTION_MAX = 4.0f;
 	const float BACK_ACCELERTION_MAX = 0.8f;
 	const float ROTATE_ROTATION_Y_MAX_SPEED = 1.5f;
 	const float CAMERA_PITH_ANGLE = 0.8f;
@@ -86,9 +86,6 @@ void TankBody::Initialize()
 	data1.dir = XMFLOAT3(0, -1, 0);    //レイの方向
 	Model::RayCast(hGroundModel, &data1); //レイを発射
 	transform_.position_.y = 0 - data1.dist;
-
-	//Model::SetAnimFrame(hModel_, 0, 100, 1);
-	Model::BuildBVH(hGroundModel);
 }
 
 void TankBody::Update()
