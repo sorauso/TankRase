@@ -102,15 +102,9 @@ void Bullet::OnCollision(GameObject* pTarget)
 bool Bullet::OnProjectileImpact()
 {
 	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
-	int hGroundModel = pGround->GetModelHundle();    //モデル番号を取得
-	RayCastData data1;
-	XMFLOAT3 startPos;
-	startPos = transform_.position_;
-	startPos.y = 0;
-	data1.start = startPos;           //レイの発射位置
-	data1.dir = XMFLOAT3(0, -1, 0);    //レイの方向
-	Model::BVHRayCast(hGroundModel, &data1); //レイを発射
-	if (transform_.position_.y < 0 - data1.dist && not inExplosion)
+	GroundHit gGround = pGround->SampleSurface(transform_.position_, XMFLOAT3(0, -1, 0));
+
+	if (transform_.position_.y < 0 - gGround.dist && not inExplosion)
 	{
 		return true;
 	}

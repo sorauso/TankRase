@@ -83,21 +83,13 @@ void Landmark::OnCollision(GameObject* pTarget)
 void Landmark::RotationGroud()
 {
 	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
-	int hGroundModel = pGround->GetModelHundle();    //モデル番号を取得
-	RayCastData data1;
-	XMFLOAT3 startPos;
-	startPos = transform_.position_;
-	startPos.y = 0;
-	data1.start = startPos;           //レイの発射位置
-	data1.dir = XMFLOAT3(0, -1, 0);    //レイの方向
-	Model::BVHRayCast(hGroundModel, &data1); //レイを発射
-	XMFLOAT3 n = data1.normalVector;
+	GroundHit gGround = pGround->SampleSurface(transform_.position_, XMFLOAT3(0, -1, 0));
 
 	// 戦車のY軸回転（ラジアン）
 	float rotY = XMConvertToRadians(transform_.rotate_.y);
 
 	// 地面の法線
-	XMVECTOR normal = XMVector3Normalize(XMLoadFloat3(&n));
+	XMVECTOR normal = XMVector3Normalize(XMLoadFloat3(&gGround.normal));
 
 	// 戦車の旋回を打ち消す回転行列
 	XMMATRIX invRotY = XMMatrixRotationY(-rotY);
@@ -113,5 +105,5 @@ void Landmark::RotationGroud()
 
 	transform_.rotate_.z = XMConvertToDegrees(atan2f(-localN.x, localN.y));
 
-	transform_.position_.y = 0 - data1.dist;
+	transform_.position_.y = 0 - gGround.dist;
 }

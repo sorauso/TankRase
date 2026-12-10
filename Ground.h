@@ -1,5 +1,12 @@
 #pragma once
 #include "Engine\\GameObject.h"
+
+struct GroundHit {
+	bool hit;
+	float dist;
+	XMFLOAT3 normal;
+};
+
 class Ground :
 	public GameObject
 {
@@ -20,6 +27,7 @@ public:
 	//開放
 	void Release() override;
 public:
+	GroundHit SampleSurface(const XMFLOAT3& position,const XMFLOAT3& velocity);
 	int GetModelHundle() { return hModel_; }
 private:
 	int hModel_;
