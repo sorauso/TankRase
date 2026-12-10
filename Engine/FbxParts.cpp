@@ -844,7 +844,7 @@ int FbxParts::BuildBVHNode(int stert, int count)
 	push.polygonCount = count;
 
 	//↓ここマジックナンバー
-	if (push.polygonCount <= 30)
+	if (push.polygonCount <= 20)
 	{
 		push.leftIndex = -1;
 		push.rightIndex = -1;
@@ -930,7 +930,7 @@ void FbxParts::RayCastAABB(RayCastData* data, const BVHNode& node)
 	float tEnter = (std::max)({ tMin.x, tMin.y, tMin.z });
 	float tExit = (std::min)({ tMax.x, tMax.y, tMax.z });
 
-	if (tEnter < tExit && tExit > 0.0f)
+	if (tEnter <= tExit && tExit > 0.0f)
 	{
 		if (node.leftIndex == -1)
 		{
