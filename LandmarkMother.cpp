@@ -71,7 +71,7 @@ int LandmarkMother::GetAcquisitionCarNunber(int num)
 	int out;
 	if (num > positionListMax)
 	{
-		return;
+		return 0;
 	}
 	if (num > positionListMax)
 	{
