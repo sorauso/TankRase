@@ -17,6 +17,8 @@ namespace
 
 	// 戦車との衝突時の反発力
 	constexpr float TANK_COLLISION_REPULSION_FORCE = 0.02f;
+	constexpr int STAET_ANGLE = 5;
+	constexpr float MAX_ANGLE = 1.5f;
 }
 
 Car::Car(GameObject* parent)
@@ -38,22 +40,22 @@ void Car::Initialize()
 	const float rot = ((rand() % 50) + 10) * 0.001f;
 	const float AC = ((rand() % 15) + 1) * 0.001f;
 	const float DEC = ((rand() % 15) + 1) * 0.001f;
-	const float AC_MAX = ((rand() % 600) + 1500) * 0.001f;
+	const float AC_MAX = ((rand() % 1500) + 3500) * 0.001f;
 	const float B_MAX = ((rand() % 500) + 500) * 0.001f;
 	const float VW = ((rand() % 500) + 500) * 0.001f;
-	myStates = VEHICLE_STATES(rot, AC, DEC, AC_MAX,B_MAX,VW);
+	settings_ = VehicleSettings(rot, AC, DEC, AC_MAX,B_MAX,VW);
 
 	const float sPosX = (rand() % 40) + 200;
 	const float sPosZ = (rand() % 40) + 200;
 	transform_.position_ = XMFLOAT3(-sPosX, 0, sPosZ);
 	transform_.scale_ = XMFLOAT3(0.5f, 0.5f, 0.5f);
 
-	Vt = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	aRotY = 0;
+	local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+	yaw_speed_ = 0;
 
 	isHitExplosion = false;
 
-	pHitTeaget = nullptr;
+	hit_target_ = nullptr;
 
 
 	gravity = 9.8f;
@@ -77,13 +79,13 @@ void Car::Update()
 {
 	XMFLOAT3 oldPostion = transform_.position_;
 
-	HandRing();
-	AcceleWerk();
-	if (pHitTeaget != nullptr)
+	UpdateSteering();
+	UpdateAcceleration();
+	if (hit_target_ != nullptr)
 	{
 		if (isHitExplosion)
 		{
-			XMFLOAT3 tPosF3 = pHitTeaget->GetPosition();
+			XMFLOAT3 tPosF3 = hit_target_->GetPosition();
 			tPosF3.y = tPosF3.y - 10;
 			XMVECTOR tPosVC = XMLoadFloat3(&tPosF3);
 			XMVECTOR myPosVC = XMLoadFloat3(&transform_.position_);
@@ -91,12 +93,12 @@ void Car::Update()
 			vecT = XMVector3Normalize(vecT);
 			myPosVC = vecT * EXPLOSION_KNOCKBACK_FORCE * Timer::GetDeltaTime();
 			myPosVC *= 0.1f;
-			Vt += myPosVC;
+			local_velocity_ += myPosVC;
 		}
 	}
-	transform_.position_ = MovingVectorCreation(transform_, Vt);
+	transform_.position_ = CalculateNextPosition(transform_, local_velocity_);
 
-	RotationBody(transform_,Vt);
+	UpdateGroundAlignment(transform_,local_velocity_);
 	isHitExplosion = false;
 }
 
@@ -110,16 +112,16 @@ void Car::Release()
 {
 }
 
-void Car::SetCarNunber(int num)
+void Car::Setcar_number_(int num)
 {
-	CarNunber = num;
+	car_number_ = num;
 }
 
 void Car::OnCollision(GameObject* pTarget)
 {
 	if (pTarget->GetObjectName() == "Bullet")
 	{
-		pHitTeaget = pTarget;
+		hit_target_ = pTarget;
 		isHitExplosion = true;
 		return;
 	}
@@ -127,65 +129,65 @@ void Car::OnCollision(GameObject* pTarget)
 	{
 		return;
 	}
-	CalculateSlideVector(pTarget, transform_, Vt,myStates.VEHICLE_WEIGHT);
+	CalculateSlideVector(pTarget, transform_, local_velocity_,settings_.VEHICLE_WEIGHT);
 }
 
-void Car::HandRing()
+void Car::UpdateSteering()
 {
-	if (GetLandmarkdirection() < -5)
+	if (GetLandmarkdirection() < -STAET_ANGLE)
 	{
-		if (aRotY > -1.5f)
+		if (yaw_speed_ > -MAX_ANGLE)
 		{
-			aRotY -= myStates.rotSpeed;
+			yaw_speed_ -= settings_.rotSpeed;
 		}
 	}
-	else if (GetLandmarkdirection() > 5)
+	else if (GetLandmarkdirection() > STAET_ANGLE)
 	{
-		if (aRotY < 1.5f)
+		if (yaw_speed_ < MAX_ANGLE)
 		{
-			aRotY += myStates.rotSpeed;
+			yaw_speed_ += settings_.rotSpeed;
 		}
 	}
 	else
 	{
-		if (aRotY > 0.01f)
+		if (yaw_speed_ > 0.01f)
 		{
-			aRotY -= myStates.rotSpeed;
+			yaw_speed_ -= settings_.rotSpeed;
 		}
-		else if (aRotY < -0.01f)
+		else if (yaw_speed_ < -0.01f)
 		{
-			aRotY += myStates.rotSpeed;
+			yaw_speed_ += settings_.rotSpeed;
 		}
 		else
 		{
-			aRotY = 0.0f;
+			yaw_speed_ = 0.0f;
 		}
 	}
-	transform_.rotate_.y += aRotY;
+	transform_.rotate_.y += yaw_speed_;
 }
 
-void Car::AcceleWerk()
+void Car::UpdateAcceleration()
 {
-	XMFLOAT3 Vtf;
-	XMStoreFloat3(&Vtf, Vt);
+	XMFLOAT3 local_velocity_f;
+	XMStoreFloat3(&local_velocity_f, local_velocity_);
 	if (!isHitExplosion)
 	{
-		if (Vtf.z < myStates.ACCELERTION_MAX)
+		if (local_velocity_f.z < settings_.ACCELERTION_MAX)
 		{
-			Vt += XMVectorSet(0.0f, 0.0f, myStates.ACCELERATION, 0.0f);
+			local_velocity_ += XMVectorSet(0.0f, 0.0f, settings_.ACCELERATION, 0.0f);
 		}
 	}
 	else
 	{
-		Vt -= XMVectorSet(0.0f, 0.0f, myStates.DECELERATION, 0.0f);
+		local_velocity_ -= XMVectorSet(0.0f, 0.0f, settings_.DECELERATION, 0.0f);
 	}
-	XMStoreFloat3(&Vtf, Vt);
-	if (Vtf.x > 0.01f)
+	XMStoreFloat3(&local_velocity_f, local_velocity_);
+	if (local_velocity_f.x > 0.01f)
 	{
-		Vt -= XMVectorSet(myStates.DECELERATION, 0.0f, 0.0f, 0.0f);
+		local_velocity_ -= XMVectorSet(settings_.DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
-	else if (Vtf.x < -0.01f)
+	else if (local_velocity_f.x < -0.01f)
 	{
-		Vt += XMVectorSet(myStates.DECELERATION, 0.0f, 0.0f, 0.0f);
+		local_velocity_ += XMVectorSet(settings_.DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
 }

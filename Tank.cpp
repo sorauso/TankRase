@@ -12,13 +12,7 @@
 
 namespace
 {
-	XMVECTOR separationVector = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	float CanomPith = 0;
 
-	float boostTimer = 0.0f;
-	bool isBoost = false;
-	float reloadTimer = 0.0f;
-	bool isReloading = false;
 
 	const float BULLET_SPEED = 1.0f;
 	const float rotSpeed = 0.05f;
@@ -71,10 +65,10 @@ void TankBody::Initialize()
 	verticalVelocity = 0.0f;
 	verticalVelocityMax = 10.0f;
 	transform_.scale_ = XMFLOAT3(0.02, 0.02, 0.02);
-	turretDirection = XMFLOAT3(0,0,0);
-	Vt = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	aRotY = 0;
-	myStates = VEHICLE_STATES(ROTATE_ROTATION_Y_MAX_SPEED, ACCELERATION, DECELERATION, ACCELERTION_MAX, BACK_ACCELERTION_MAX, WEIGHT);
+	turret_rotation_ = XMFLOAT3(0,0,0);
+	local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+	yaw_speed_ = 0;
+	settings_ = VehicleSettings(ROTATE_ROTATION_Y_MAX_SPEED, ACCELERATION, DECELERATION, ACCELERTION_MAX, BACK_ACCELERTION_MAX, WEIGHT);
 
 	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
 	int hGroundModel = pGround->GetModelHundle();    //モデル番号を取得
@@ -103,11 +97,11 @@ void TankBody::Update()
 		reloadTimer = 0;
 	}
 
-	RotationBody(transform_,Vt);
+	UpdateGroundAlignment(transform_,local_velocity_);
 
 	UpdateTurret();
 
-	SetTpsRotCamera();
+	UpdateCamera();
 
 	UpdateMove();
 
@@ -144,14 +138,14 @@ void TankBody::OnCollision(GameObject* pTarget)
 	{
 		return;
 	}
-	CalculateSlideVector(pTarget, transform_, Vt, WEIGHT);
+	CalculateSlideVector(pTarget, transform_, local_velocity_, WEIGHT);
 }
 
-void TankBody::SetTpsRotCamera()
+void TankBody::UpdateCamera()
 {
-	const float pitch = XMConvertToRadians(turretDirection.x * CAMERA_PITH_ANGLE);
-	const float yaw = XMConvertToRadians(transform_.rotate_.y + turretDirection.y);
-	const float roll = XMConvertToRadians(turretDirection.z);
+	const float pitch = XMConvertToRadians(turret_rotation_.x * CAMERA_PITH_ANGLE);
+	const float yaw = XMConvertToRadians(transform_.rotate_.y + turret_rotation_.y);
+	const float roll = XMConvertToRadians(turret_rotation_.z);
 	XMMATRIX matRot = XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
 	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
 	XMFLOAT3 camPos;
@@ -160,9 +154,9 @@ void TankBody::SetTpsRotCamera()
 	vCam = XMVector3TransformCoord(vCam, matRot);
 	XMStoreFloat3(&camPos, vPos + vCam);
 	Camera::SetPosition(camPos);
-	XMVECTOR vTeaget = { 0.0f,1.0f,5.0f,0 };
-	vTeaget = XMVector3TransformCoord(vTeaget, matRot);
-	XMStoreFloat3(&teagetPos, vPos + vTeaget);
+	XMVECTOR local_velocity_eaget = { 0.0f,1.0f,5.0f,0 };
+	local_velocity_eaget = XMVector3TransformCoord(local_velocity_eaget, matRot);
+	XMStoreFloat3(&teagetPos, vPos + local_velocity_eaget);
 	Camera::SetTarget(teagetPos);
 }
 
@@ -171,68 +165,68 @@ void TankBody::UpdateTurret()
 
 	if (Input::IsKey(DIK_LEFT))
 	{
-		turretDirection.y -= TURRET_ROTATION_SPEED;
-		if (turretDirection.y <= -floatMAX_TURRET_TRAVERSE_ANGLE)
+		turret_rotation_.y -= TURRET_ROTATION_SPEED;
+		if (turret_rotation_.y <= -floatMAX_TURRET_TRAVERSE_ANGLE)
 		{
-			turretDirection.y = -floatMAX_TURRET_TRAVERSE_ANGLE;
+			turret_rotation_.y = -floatMAX_TURRET_TRAVERSE_ANGLE;
 		}
 	}
 	else if (Input::IsKey(DIK_RIGHT))
 	{
-		turretDirection.y += TURRET_ROTATION_SPEED;
-		if (turretDirection.y >= floatMAX_TURRET_TRAVERSE_ANGLE)
+		turret_rotation_.y += TURRET_ROTATION_SPEED;
+		if (turret_rotation_.y >= floatMAX_TURRET_TRAVERSE_ANGLE)
 		{
-			turretDirection.y = floatMAX_TURRET_TRAVERSE_ANGLE;
+			turret_rotation_.y = floatMAX_TURRET_TRAVERSE_ANGLE;
 		}
 	}
 	else
 	{
-		if (turretDirection.y >= 0.1f)
+		if (turret_rotation_.y >= 0.1f)
 		{
-			turretDirection.y -= TURRET_ROTATION_SPEED;
+			turret_rotation_.y -= TURRET_ROTATION_SPEED;
 		}
-		else if (turretDirection.y <= -0.1f)
+		else if (turret_rotation_.y <= -0.1f)
 		{
-			turretDirection.y += TURRET_ROTATION_SPEED;
+			turret_rotation_.y += TURRET_ROTATION_SPEED;
 		}
 		else
 		{
-			turretDirection.y = 0.0;
+			turret_rotation_.y = 0.0;
 		}
 	}
 	if (Input::IsKey(DIK_DOWN))
 	{
-		turretDirection.x -= BARREL_ELEVATION_SPEED;
-		if (turretDirection.x <= -MAX_BARREL_ELEVATION_ANGLE)
+		turret_rotation_.x -= BARREL_ELEVATION_SPEED;
+		if (turret_rotation_.x <= -MAX_BARREL_ELEVATION_ANGLE)
 		{
-			turretDirection.x = -MAX_BARREL_ELEVATION_ANGLE;
+			turret_rotation_.x = -MAX_BARREL_ELEVATION_ANGLE;
 		}
 	}
 	else if (Input::IsKey(DIK_UP))
 	{
-		turretDirection.x += BARREL_ELEVATION_SPEED;
-		if (turretDirection.x >= MAX_BARREL_DEPRESSION_ANGLE)
+		turret_rotation_.x += BARREL_ELEVATION_SPEED;
+		if (turret_rotation_.x >= MAX_BARREL_DEPRESSION_ANGLE)
 		{
-			turretDirection.x = MAX_BARREL_DEPRESSION_ANGLE;
+			turret_rotation_.x = MAX_BARREL_DEPRESSION_ANGLE;
 		}
 	}
 	else
 	{
-		if (turretDirection.x >= 0.1f)
+		if (turret_rotation_.x >= 0.1f)
 		{
-			turretDirection.x -= BARREL_ELEVATION_SPEED;
+			turret_rotation_.x -= BARREL_ELEVATION_SPEED;
 		}
-		else if (turretDirection.x <= -0.1f)
+		else if (turret_rotation_.x <= -0.1f)
 		{
-			turretDirection.x += BARREL_ELEVATION_SPEED;
+			turret_rotation_.x += BARREL_ELEVATION_SPEED;
 		}
 		else
 		{
-			turretDirection.x = 0.0;
+			turret_rotation_.x = 0.0;
 		}
 	}
-	Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turretDirection.x, 0, 0));
-	Model::RotationBonePosition(hModel_, "Head", XMFLOAT3(0, turretDirection.y, 0));
+	Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turret_rotation_.x, 0, 0));
+	Model::RotationBonePosition(hModel_, "Head", XMFLOAT3(0, turret_rotation_.y, 0));
 }
 
 void TankBody::Fire()
@@ -260,75 +254,75 @@ void TankBody::UpdateMove()
 	
 	if (Input::IsKey(DIK_A))
 	{
-		if (aRotY > -ROTATE_ROTATION_Y_MAX_SPEED)
+		if (yaw_speed_ > -ROTATE_ROTATION_Y_MAX_SPEED)
 		{
-			aRotY -= rotSpeed;
+			yaw_speed_ -= rotSpeed;
 		}
 	}
 	else if (Input::IsKey(DIK_D))
 	{
-		if (aRotY < ROTATE_ROTATION_Y_MAX_SPEED)
+		if (yaw_speed_ < ROTATE_ROTATION_Y_MAX_SPEED)
 		{
-			aRotY += rotSpeed;
+			yaw_speed_ += rotSpeed;
 		}
 	}
 	else
 	{
-		if (aRotY > 0.01f)
+		if (yaw_speed_ > 0.01f)
 		{
-			aRotY -= rotSpeed;
+			yaw_speed_ -= rotSpeed;
 		}
-		else if (aRotY < -0.01f)
+		else if (yaw_speed_ < -0.01f)
 		{
-			aRotY += rotSpeed;
+			yaw_speed_ += rotSpeed;
 		}
 		else
 		{
-			aRotY = 0.0f;
+			yaw_speed_ = 0.0f;
 		}
 	}
-	transform_.rotate_.y += aRotY;
+	transform_.rotate_.y += yaw_speed_;
 
-	XMFLOAT3 Vtf;
-	XMStoreFloat3(&Vtf, Vt);
+	XMFLOAT3 local_velocity_f;
+	XMStoreFloat3(&local_velocity_f, local_velocity_);
 
 	if (Input::IsKey(DIK_W))
 	{
-		if (Vtf.z < ACCELERTION_MAX)
+		if (local_velocity_f.z < ACCELERTION_MAX)
 		{
-			Vt += XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
+			local_velocity_ += XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
 		}
 	}
 	else if (Input::IsKey(DIK_S))
 	{
-		if (Vtf.z > -BACK_ACCELERTION_MAX)
+		if (local_velocity_f.z > -BACK_ACCELERTION_MAX)
 		{
-			Vt -= XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
+			local_velocity_ -= XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
 		}
 	}
 	else
 	{
-		if (Vtf.z > 0.01f)
+		if (local_velocity_f.z > 0.01f)
 		{
-			Vt -= XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
+			local_velocity_ -= XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
 		}
-		else if (Vtf.z < -0.01f)
+		else if (local_velocity_f.z < -0.01f)
 		{
-			Vt += XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
+			local_velocity_ += XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
 		}
 		else
 		{
-			Vt = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+			local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 		}
 	}
-	XMStoreFloat3(&Vtf, Vt);
-	if (Vtf.x > 0.01f)
+	XMStoreFloat3(&local_velocity_f, local_velocity_);
+	if (local_velocity_f.x > 0.01f)
 	{
-		Vt -= XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
+		local_velocity_ -= XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
-	else if (Vtf.x < -0.01f)
+	else if (local_velocity_f.x < -0.01f)
 	{
-		Vt += XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
+		local_velocity_ += XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
 	if (Input::IsKey(DIK_LSHIFT))
 	{
@@ -340,7 +334,7 @@ void TankBody::UpdateMove()
 	}
 	if (isBoost)
 	{
-		Vt += XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
+		local_velocity_ += XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
 		boostTimer += Timer::GetDeltaTime();
 		if (boostTimer > BOOST_TIME)
 		{
@@ -350,13 +344,13 @@ void TankBody::UpdateMove()
 	}
 	else
 	{
-		XMStoreFloat3(&Vtf, Vt);
-		if (Vtf.z > ACCELERTION_MAX)
+		XMStoreFloat3(&local_velocity_f, local_velocity_);
+		if (local_velocity_f.z > ACCELERTION_MAX)
 		{
-			Vt -= XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
+			local_velocity_ -= XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
 		}
 	}
 
-	transform_.position_ = MovingVectorCreation(transform_, Vt);
+	transform_.position_ = CalculateNextPosition(transform_, local_velocity_);
 }
 

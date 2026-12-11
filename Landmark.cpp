@@ -64,7 +64,7 @@ void Landmark::Release()
 	else if (pAcquisitionCar->GetObjectName() == "Car")
 	{
 		Car* pCar = (Car*)pAcquisitionCar;
-		int carNum = pCar->GetCarNunber();
+		int carNum = pCar->GetCarNumber();
 		lmm->SetAcquisitionCarNunber(carNum);
 	}
 	lmm->MakeNextLandmark();

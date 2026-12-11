@@ -12,7 +12,7 @@ namespace
 	bool isStert = false;
 
 	// シーン切り替えアニメーションの再生を許可するまでの時間
-	constexpr int SCENE_CHANGE_ANIMATION_DELAY_FRAMES = 0.5f;
+	constexpr float SCENE_CHANGE_ANIMATION_DELAY_FRAMES = 0.5f;
 
 	// アニメーション再生開始から実際にシーンを切り替えるまでの時間
 	constexpr int SCENE_CHANGE_DELAY_FRAMES = 1.5f;

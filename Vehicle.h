@@ -5,7 +5,7 @@ class Vehicle :
 	public GameObject
 {
 public:
-	struct VEHICLE_STATES
+	struct VehicleSettings
 	{
 		float rotSpeed;
 		float ACCELERATION;
@@ -14,10 +14,10 @@ public:
 		float BACK_ACCELERTION_MAX;
 		float VEHICLE_WEIGHT;
 
-		VEHICLE_STATES()
+		VehicleSettings()
 			:rotSpeed(0), ACCELERATION(0), DECELERATION(0), ACCELERTION_MAX(0), BACK_ACCELERTION_MAX(0), VEHICLE_WEIGHT(0)
 		{}
-		VEHICLE_STATES(float rot, float ac, float dc, float acMax, float bacrmax, float vehicleWeight)
+		VehicleSettings(float rot, float ac, float dc, float acMax, float bacrmax, float vehicleWeight)
 			:rotSpeed(rot), ACCELERATION(ac), DECELERATION(dc), ACCELERTION_MAX(acMax), BACK_ACCELERTION_MAX(bacrmax), VEHICLE_WEIGHT(vehicleWeight)
 		{}
 	};
@@ -37,12 +37,14 @@ public:
 
 	//開放
 	void Release() override;
-	void RotationBody(Transform& tra, XMVECTOR& ret);
-	void CalculateSlideVector(GameObject* terget, Transform mytf, XMVECTOR& ret,float mass);
-	XMFLOAT3 MovingVectorCreation(Transform ts, XMVECTOR vt);
-	XMFLOAT3 HitObjevtMove(GameObject* terget, Transform mytf, float pb, XMFLOAT3 Vt);
 	float GetLandmarkdirection();
-	float GetWeight() { return myStates.VEHICLE_WEIGHT; }
+protected:
+	void UpdateGroundAlignment(Transform& tra, XMVECTOR& ret);
+	void CalculateSlideVector(GameObject* terget, Transform mytf, XMVECTOR& ret,float mass);
+	XMFLOAT3 CalculateNextPosition(Transform ts, XMVECTOR local_velocity_);
+	XMFLOAT3 CalculateAvoidanceVelocity(GameObject* terget, Transform mytf, float pb, XMFLOAT3 local_velocity_);
+	
+	float GetWeight() { return settings_.VEHICLE_WEIGHT; }
 
 	float gravity;
 	float verticalVelocity;
@@ -50,8 +52,8 @@ public:
 	XMFLOAT3 GroundRotate_;
 	const int STAGE_SIZE = 245;
 	const float speed = 0.1f;
-	XMVECTOR Vt;
-	float aRotY;
+	XMVECTOR local_velocity_;
+	float yaw_speed_;
 
-	VEHICLE_STATES myStates;
+	VehicleSettings settings_;
 };

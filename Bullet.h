@@ -28,7 +28,7 @@ private:
 	int hModel_;
 	int hExplosionModel_;
 	XMFLOAT3 move_;
-	bool inExplosion;
+	bool is_exploding_;
 	float destroyTimer;
 	float explosionEnableFrameTimer;
 };

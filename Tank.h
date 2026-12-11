@@ -22,9 +22,16 @@ public:
 	void OnCollision(GameObject* pTarget) override;
 private:
 	int hModel_;
-	XMFLOAT3 turretDirection;
+	XMFLOAT3 turret_rotation_;
+	XMVECTOR separationVector = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+	float CanomPith = 0;
+
+	float boostTimer = 0.0f;
+	bool isBoost = false;
+	float reloadTimer = 0.0f;
+	bool isReloading = false;
 private:
-	void SetTpsRotCamera();
+	void UpdateCamera();
 	void UpdateTurret();  // 砲塔の動きを更新
 	void Fire();    // 射撃処理を更新
 	void UpdateMove();    // 移動処理を更新

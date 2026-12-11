@@ -28,6 +28,7 @@ private:
 	int hModel_;
 	XMFLOAT3 move_;
 	int counter_;
+
 };
 
 

@@ -932,21 +932,17 @@ void FbxParts::RayCastAABB(RayCastData* data, const BVHNode& node)
 
 	if (tEnter <= tExit && tExit > 0.0f)
 	{
-		if (node.leftIndex == -1)
-		{
-			RayCastPolygon(data, node);
-		}
-		else
+		if (node.leftIndex != -1)
 		{
 			RayCastAABB(data, bvhNodes_[node.leftIndex]);
 		}
-		if (node.rightIndex == -1)
-		{
-			RayCastPolygon(data, node);
-		}
-		else
+		if (node.rightIndex != -1)
 		{
 			RayCastAABB(data, bvhNodes_[node.rightIndex]);
+		}
+		if(node.rightIndex == -1 && node.leftIndex == -1)
+		{
+			RayCastPolygon(data, node);
 		}
 		int num = 0;;
 	}

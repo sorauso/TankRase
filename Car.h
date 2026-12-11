@@ -20,19 +20,19 @@ public:
 	//開放
 	void Release() override;
 	
-	void SetCarNunber(int num);
-	int GetCarNunber() { return CarNunber; };
+	void Setcar_number_(int num);
+	int GetCarNumber() { return car_number_; };
 	void OnCollision(GameObject* pTarget) override;
 	
 private:
 	int hModel_;
 private:
 
-	void HandRing();
-	void AcceleWerk();
+	void UpdateSteering();
+	void UpdateAcceleration();
 	
 private:
 	bool isHitExplosion;
-	GameObject* pHitTeaget;
-	int CarNunber;
+	GameObject* hit_target_;
+	int car_number_;
 };
