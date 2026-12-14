@@ -77,12 +77,14 @@ void Vehicle::UpdateGroundAlignment(Transform& tra, XMVECTOR& ret)
 
 	if (nextY <= 0 - gGround.dist)
 	{
+		isFlia = false;
 		tra.position_.y = 0 - gGround.dist;
 		verticalVelocity = 0;
 		ret = XMVectorSetY(ret,0);
 	}
 	else
 	{
+		isFlia = true;
 		tra.position_.y -= verticalVelocity * Timer::GetDeltaTime();
 		verticalVelocity += gravity * Timer::GetDeltaTime();
 		if (verticalVelocity >= verticalVelocityMax)
@@ -125,6 +127,7 @@ void Vehicle::CalculateSlideVector(GameObject* terget, Transform mytf, XMVECTOR&
 XMFLOAT3 Vehicle::CalculateNextPosition(Transform ts, XMVECTOR local_velocity_)
 {
 	XMFLOAT3 output = { 0,0,0 };
+
 	//回転行列の生成
 	const float pitch = XMConvertToRadians(ts.rotate_.x);
 	const float yaw = XMConvertToRadians(ts.rotate_.y);

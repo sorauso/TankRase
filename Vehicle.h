@@ -54,6 +54,7 @@ protected:
 	const float speed = 0.1f;
 	XMVECTOR local_velocity_;
 	float yaw_speed_;
+	bool isFlia;
 
 	VehicleSettings settings_;
 };

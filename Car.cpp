@@ -40,7 +40,7 @@ void Car::Initialize()
 	const float rot = ((rand() % 50) + 10) * 0.001f;
 	const float AC = ((rand() % 15) + 1) * 0.001f;
 	const float DEC = ((rand() % 15) + 1) * 0.001f;
-	const float AC_MAX = ((rand() % 1500) + 3500) * 0.001f;
+	const float AC_MAX = ((rand() % 1500) + 2000) * 0.001f;
 	const float B_MAX = ((rand() % 500) + 500) * 0.001f;
 	const float VW = ((rand() % 500) + 500) * 0.001f;
 	settings_ = VehicleSettings(rot, AC, DEC, AC_MAX,B_MAX,VW);
@@ -63,16 +63,7 @@ void Car::Initialize()
 	verticalVelocityMax = 40.0f;
 
 
-	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
-	int hGroundModel = pGround->GetModelHundle();    //モデル番号を取得
-	RayCastData data1;
-	XMFLOAT3 startPos;
-	startPos = transform_.position_;
-	startPos.y = 0;
-	data1.start = startPos;           //レイの発射位置
-	data1.dir = XMFLOAT3(0, -1, 0);    //レイの方向
-	Model::BVHRayCast(hGroundModel, &data1); //レイを発射
-	transform_.position_.y = 0 - data1.dist;
+	UpdateGroundAlignment(transform_, local_velocity_);
 }
 
 void Car::Update()
@@ -134,6 +125,11 @@ void Car::OnCollision(GameObject* pTarget)
 
 void Car::UpdateSteering()
 {
+	if (isFlia)
+	{
+		return;
+	}
+
 	if (GetLandmarkdirection() < -STAET_ANGLE)
 	{
 		if (yaw_speed_ > -MAX_ANGLE)
@@ -168,6 +164,11 @@ void Car::UpdateSteering()
 
 void Car::UpdateAcceleration()
 {
+	if (isFlia)
+	{
+		return;
+	}
+
 	XMFLOAT3 local_velocity_f;
 	XMStoreFloat3(&local_velocity_f, local_velocity_);
 	if (!isHitExplosion)
