@@ -53,17 +53,17 @@ void Landmark::Release()
 	{
 		return;
 	}
-	if (pAcquisitionCar == nullptr)
+	if (pAcquisitionCar_ == nullptr)
 	{
 		return;
 	}
-	if (pAcquisitionCar->GetObjectName() == "TankBody")
+	if (pAcquisitionCar_->GetObjectName() == "TankBody")
 	{
 		lmm->SetAcquisitionCarNunber(0);
 	}
-	else if (pAcquisitionCar->GetObjectName() == "Car")
+	else if (pAcquisitionCar_->GetObjectName() == "Car")
 	{
-		Car* pCar = (Car*)pAcquisitionCar;
+		Car* pCar = (Car*)pAcquisitionCar_;
 		int carNum = pCar->GetCarNumber();
 		lmm->SetAcquisitionCarNunber(carNum);
 	}
@@ -72,8 +72,8 @@ void Landmark::Release()
 
 void Landmark::OnCollision(GameObject* pTarget)
 {
-	pAcquisitionCar = pTarget;
-	if (pAcquisitionCar->GetObjectName() == "Bullet")
+	pAcquisitionCar_ = pTarget;
+	if (pAcquisitionCar_->GetObjectName() == "Bullet")
 	{
 		return;
 	}

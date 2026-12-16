@@ -7,7 +7,7 @@ class Vehicle :
 public:
 	struct VehicleSettings
 	{
-		float rotSpeed;
+		float ROT_SPEED;
 		float ACCELERATION;
 		float DECELERATION;
 		float ACCELERTION_MAX;
@@ -15,10 +15,10 @@ public:
 		float VEHICLE_WEIGHT;
 
 		VehicleSettings()
-			:rotSpeed(0), ACCELERATION(0), DECELERATION(0), ACCELERTION_MAX(0), BACK_ACCELERTION_MAX(0), VEHICLE_WEIGHT(0)
+			:ROT_SPEED(0), ACCELERATION(0), DECELERATION(0), ACCELERTION_MAX(0), BACK_ACCELERTION_MAX(0), VEHICLE_WEIGHT(0)
 		{}
 		VehicleSettings(float rot, float ac, float dc, float acMax, float bacrmax, float vehicleWeight)
-			:rotSpeed(rot), ACCELERATION(ac), DECELERATION(dc), ACCELERTION_MAX(acMax), BACK_ACCELERTION_MAX(bacrmax), VEHICLE_WEIGHT(vehicleWeight)
+			:ROT_SPEED(rot), ACCELERATION(ac), DECELERATION(dc), ACCELERTION_MAX(acMax), BACK_ACCELERTION_MAX(bacrmax), VEHICLE_WEIGHT(vehicleWeight)
 		{}
 	};
 	//コンストラクタ
@@ -46,15 +46,15 @@ protected:
 	
 	float GetWeight() { return settings_.VEHICLE_WEIGHT; }
 
-	float gravity;
-	float verticalVelocity;
-	float verticalVelocityMax;
+	float gravity_;
+	float verticalVelocity_;
+	float verticalVelocityMax_;
 	XMFLOAT3 GroundRotate_;
 	const int STAGE_SIZE = 245;
 	const float speed = 0.1f;
-	XMVECTOR local_velocity_;
-	float yaw_speed_;
-	bool isFlia;
+	XMVECTOR localVelocity_;
+	float yawSpeed_;
+	bool isFlia_;
 
 	VehicleSettings settings_;
 };

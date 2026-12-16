@@ -25,7 +25,7 @@ public:
 private:
 	int hModel_;
 	XMFLOAT3 move_;
-	GameObject* pAcquisitionCar;
+	GameObject* pAcquisitionCar_;
 	int initialUpdateCount_;
 };
 

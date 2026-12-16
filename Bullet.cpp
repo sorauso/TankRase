@@ -28,9 +28,9 @@ void Bullet::Initialize()
 	hExplosionModel_ = Model::Load("DebugCollision/SphereCollider.fbx");
 	assert(hExplosionModel_ >= 0);
 	move_ = XMFLOAT3(0, 0, 0);
-	is_exploding_ = false;
-	destroyTimer = 0;
-	explosionEnableFrameTimer = 0;
+	isExploding_ = false;
+	destroyTimer_ = 0;
+	explosionEnableFrameTimer_ = 0;
 }
 
 void Bullet::Update()
@@ -51,33 +51,33 @@ void Bullet::Update()
 		KillMe();
 	}
 
-	if (is_exploding_)
+	if (isExploding_)
 	{
-		destroyTimer += Timer::GetDeltaTime();
-		if (destroyTimer > DESTROI_TIME)
+		destroyTimer_ += Timer::GetDeltaTime();
+		if (destroyTimer_ > DESTROI_TIME)
 		{
 			KillMe();
 		}
 		return;
 	}
-	if (explosionEnableFrameTimer >= EXPLOSION_ENABLE_DELAY_FRAMES)
+	if (explosionEnableFrameTimer_ >= EXPLOSION_ENABLE_DELAY_FRAMES)
 	{
 		if (OnProjectileImpact())
 		{
 			SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 10.0f);
 			AddCollider(collision);
-			is_exploding_ = true;
+			isExploding_ = true;
 		}
-		explosionEnableFrameTimer = 0;
+		explosionEnableFrameTimer_ = 0;
 	}
-	explosionEnableFrameTimer += Timer::GetDeltaTime();
+	explosionEnableFrameTimer_ += Timer::GetDeltaTime();
 }
 
 void Bullet::Draw()
 {
 	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_);
-	if (is_exploding_)
+	if (isExploding_)
 	{
 		Transform expTransform = transform_;
 		expTransform.scale_ = XMFLOAT3(10,10,10);
@@ -104,7 +104,7 @@ bool Bullet::OnProjectileImpact()
 	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
 	GroundHit gGround = pGround->SampleSurface(transform_.position_, XMFLOAT3(0, -1, 0));
 
-	if (transform_.position_.y < 0 - gGround.dist && not is_exploding_)
+	if (transform_.position_.y < 0 - gGround.dist && not isExploding_)
 	{
 		return true;
 	}

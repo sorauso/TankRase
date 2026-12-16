@@ -72,24 +72,24 @@ void Vehicle::UpdateGroundAlignment(Transform& tra, XMVECTOR& ret)
 	tra.rotate_.x = tra.rotate_.x + (GroundRotate_.x - tra.rotate_.x) * Timer::GetDeltaTime();
 	tra.rotate_.z = tra.rotate_.z + (GroundRotate_.z - tra.rotate_.z) * Timer::GetDeltaTime();
 
-	float nextY = tra.position_.y - verticalVelocity * Timer::GetDeltaTime();
+	float nextY = tra.position_.y - verticalVelocity_ * Timer::GetDeltaTime();
 
 
 	if (nextY <= 0 - gGround.dist)
 	{
-		isFlia = false;
+		isFlia_ = false;
 		tra.position_.y = 0 - gGround.dist;
-		verticalVelocity = 0;
+		verticalVelocity_ = 0;
 		ret = XMVectorSetY(ret,0);
 	}
 	else
 	{
-		isFlia = true;
-		tra.position_.y -= verticalVelocity * Timer::GetDeltaTime();
-		verticalVelocity += gravity * Timer::GetDeltaTime();
-		if (verticalVelocity >= verticalVelocityMax)
+		isFlia_ = true;
+		tra.position_.y -= verticalVelocity_ * Timer::GetDeltaTime();
+		verticalVelocity_ += gravity_ * Timer::GetDeltaTime();
+		if (verticalVelocity_ >= verticalVelocityMax_)
 		{
-			verticalVelocity = verticalVelocityMax;
+			verticalVelocity_ = verticalVelocityMax_;
 		}
 	}
 }

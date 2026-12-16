@@ -24,13 +24,13 @@ private:
 	int hModel_;
 	XMFLOAT3 turretRotation_;
 	XMFLOAT3 mouceRotation_;
-	XMVECTOR separationVector = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	float CanomPith = 0;
+	XMVECTOR separationVector_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+	float CanomPith_ = 0;
 
-	float boostTimer = 0.0f;
-	bool isBoost = false;
-	float reloadTimer = 0.0f;
-	bool isReloading = false;
+	float boostTimer_ = 0.0f;
+	bool isBoost_ = false;
+	float reloadTimer_ = 0.0f;
+	bool isReloading_ = false;
 private:
 	void UpdateCamera();
 	void UpdateTurret();  // 砲塔の動きを更新

@@ -21,7 +21,7 @@ public:
 	void Release() override;
 	
 	void Setcar_number_(int num);
-	int GetCarNumber() { return car_number_; };
+	int GetCarNumber() { return carNumber_; };
 	void OnCollision(GameObject* pTarget) override;
 	
 private:
@@ -32,7 +32,7 @@ private:
 	void UpdateAcceleration();
 	
 private:
-	bool isHitExplosion;
-	GameObject* hit_target_;
-	int car_number_;
+	bool isHitExplosion_;
+	GameObject* hitTarget_;
+	int carNumber_;
 };

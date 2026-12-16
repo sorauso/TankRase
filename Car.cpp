@@ -50,20 +50,20 @@ void Car::Initialize()
 	transform_.position_ = XMFLOAT3(-sPosX, 0, sPosZ);
 	transform_.scale_ = XMFLOAT3(0.5f, 0.5f, 0.5f);
 
-	local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	yaw_speed_ = 0;
+	localVelocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+	yawSpeed_ = 0;
 
-	isHitExplosion = false;
+	isHitExplosion_ = false;
 
-	hit_target_ = nullptr;
-
-
-	gravity = 9.8f;
-	verticalVelocity = 0.0f;
-	verticalVelocityMax = 40.0f;
+	hitTarget_ = nullptr;
 
 
-	UpdateGroundAlignment(transform_, local_velocity_);
+	gravity_ = 9.8f;
+	verticalVelocity_ = 0.0f;
+	verticalVelocityMax_ = 40.0f;
+
+
+	UpdateGroundAlignment(transform_, localVelocity_);
 }
 
 void Car::Update()
@@ -72,11 +72,11 @@ void Car::Update()
 
 	UpdateSteering();
 	UpdateAcceleration();
-	if (hit_target_ != nullptr)
+	if (hitTarget_ != nullptr)
 	{
-		if (isHitExplosion)
+		if (isHitExplosion_)
 		{
-			XMFLOAT3 tPosF3 = hit_target_->GetPosition();
+			XMFLOAT3 tPosF3 = hitTarget_->GetPosition();
 			tPosF3.y = tPosF3.y - 10;
 			XMVECTOR tPosVC = XMLoadFloat3(&tPosF3);
 			XMVECTOR myPosVC = XMLoadFloat3(&transform_.position_);
@@ -84,13 +84,13 @@ void Car::Update()
 			vecT = XMVector3Normalize(vecT);
 			myPosVC = vecT * EXPLOSION_KNOCKBACK_FORCE * Timer::GetDeltaTime();
 			myPosVC *= 0.1f;
-			local_velocity_ += myPosVC;
+			localVelocity_ += myPosVC;
 		}
 	}
-	transform_.position_ = CalculateNextPosition(transform_, local_velocity_);
+	transform_.position_ = CalculateNextPosition(transform_, localVelocity_);
 
-	UpdateGroundAlignment(transform_,local_velocity_);
-	isHitExplosion = false;
+	UpdateGroundAlignment(transform_,localVelocity_);
+	isHitExplosion_ = false;
 }
 
 void Car::Draw()
@@ -105,90 +105,90 @@ void Car::Release()
 
 void Car::Setcar_number_(int num)
 {
-	car_number_ = num;
+	carNumber_ = num;
 }
 
 void Car::OnCollision(GameObject* pTarget)
 {
 	if (pTarget->GetObjectName() == "Bullet")
 	{
-		hit_target_ = pTarget;
-		isHitExplosion = true;
+		hitTarget_ = pTarget;
+		isHitExplosion_ = true;
 		return;
 	}
 	if (pTarget->GetObjectName() == "LandMark")
 	{
 		return;
 	}
-	CalculateSlideVector(pTarget, transform_, local_velocity_,settings_.VEHICLE_WEIGHT);
+	CalculateSlideVector(pTarget, transform_, localVelocity_,settings_.VEHICLE_WEIGHT);
 }
 
 void Car::UpdateSteering()
 {
-	if (isFlia)
+	if (isFlia_)
 	{
 		return;
 	}
 
 	if (GetLandmarkdirection() < -STAET_ANGLE)
 	{
-		if (yaw_speed_ > -MAX_ANGLE)
+		if (yawSpeed_ > -MAX_ANGLE)
 		{
-			yaw_speed_ -= settings_.rotSpeed;
+			yawSpeed_ -= settings_.ROT_SPEED;
 		}
 	}
 	else if (GetLandmarkdirection() > STAET_ANGLE)
 	{
-		if (yaw_speed_ < MAX_ANGLE)
+		if (yawSpeed_ < MAX_ANGLE)
 		{
-			yaw_speed_ += settings_.rotSpeed;
+			yawSpeed_ += settings_.ROT_SPEED;
 		}
 	}
 	else
 	{
-		if (yaw_speed_ > 0.01f)
+		if (yawSpeed_ > 0.01f)
 		{
-			yaw_speed_ -= settings_.rotSpeed;
+			yawSpeed_ -= settings_.ROT_SPEED;
 		}
-		else if (yaw_speed_ < -0.01f)
+		else if (yawSpeed_ < -0.01f)
 		{
-			yaw_speed_ += settings_.rotSpeed;
+			yawSpeed_ += settings_.ROT_SPEED;
 		}
 		else
 		{
-			yaw_speed_ = 0.0f;
+			yawSpeed_ = 0.0f;
 		}
 	}
-	transform_.rotate_.y += yaw_speed_;
+	transform_.rotate_.y += yawSpeed_;
 }
 
 void Car::UpdateAcceleration()
 {
-	if (isFlia)
+	if (isFlia_)
 	{
 		return;
 	}
 
-	XMFLOAT3 local_velocity_f;
-	XMStoreFloat3(&local_velocity_f, local_velocity_);
-	if (!isHitExplosion)
+	XMFLOAT3 localVelocity_f;
+	XMStoreFloat3(&localVelocity_f, localVelocity_);
+	if (!isHitExplosion_)
 	{
-		if (local_velocity_f.z < settings_.ACCELERTION_MAX)
+		if (localVelocity_f.z < settings_.ACCELERTION_MAX)
 		{
-			local_velocity_ += XMVectorSet(0.0f, 0.0f, settings_.ACCELERATION, 0.0f);
+			localVelocity_ += XMVectorSet(0.0f, 0.0f, settings_.ACCELERATION, 0.0f);
 		}
 	}
 	else
 	{
-		local_velocity_ -= XMVectorSet(0.0f, 0.0f, settings_.DECELERATION, 0.0f);
+		localVelocity_ -= XMVectorSet(0.0f, 0.0f, settings_.DECELERATION, 0.0f);
 	}
-	XMStoreFloat3(&local_velocity_f, local_velocity_);
-	if (local_velocity_f.x > 0.01f)
+	XMStoreFloat3(&localVelocity_f, localVelocity_);
+	if (localVelocity_f.x > 0.01f)
 	{
-		local_velocity_ -= XMVectorSet(settings_.DECELERATION, 0.0f, 0.0f, 0.0f);
+		localVelocity_ -= XMVectorSet(settings_.DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
-	else if (local_velocity_f.x < -0.01f)
+	else if (localVelocity_f.x < -0.01f)
 	{
-		local_velocity_ += XMVectorSet(settings_.DECELERATION, 0.0f, 0.0f, 0.0f);
+		localVelocity_ += XMVectorSet(settings_.DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
 }

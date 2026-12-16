@@ -15,7 +15,7 @@ namespace
 
 
 	const float BULLET_SPEED = 1.0f;
-	const float rotSpeed = 0.05f;
+	const float ROT_SPEED = 0.05f;
 
 	const float ACCELERATION = 0.01f;
 	const float DECELERATION = 0.01f;
@@ -61,14 +61,14 @@ void TankBody::Initialize()
 	transform_.position_ = XMFLOAT3(-220,0,220);
 	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 2.0f);
 	AddCollider(collision);
-	gravity = 9.8f;
-	verticalVelocity = 0.0f;
-	verticalVelocityMax = 10.0f;
+	gravity_ = 9.8f;
+	verticalVelocity_ = 0.0f;
+	verticalVelocityMax_ = 10.0f;
 	transform_.scale_ = XMFLOAT3(0.02, 0.02, 0.02);
 	turretRotation_ = XMFLOAT3(0,0,0);
 	mouceRotation_ = XMFLOAT3(0, 0, 0);
-	local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	yaw_speed_ = 0;
+	localVelocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+	yawSpeed_ = 0;
 	settings_ = VehicleSettings(ROTATE_ROTATION_Y_MAX_SPEED, ACCELERATION, DECELERATION, ACCELERTION_MAX, BACK_ACCELERTION_MAX, WEIGHT);
 
 	Ground* pGround = (Ground*)FindObject("Ground");    //ステージオブジェクトを探す
@@ -85,20 +85,20 @@ void TankBody::Initialize()
 
 void TankBody::Update()
 {
-	if (isReloading)
+	if (isReloading_)
 	{
-		reloadTimer += Timer::GetDeltaTime();
-		if (reloadTimer > RELOAD_TIME)
+		reloadTimer_ += Timer::GetDeltaTime();
+		if (reloadTimer_ > RELOAD_TIME)
 		{
-			isReloading = false;
+			isReloading_ = false;
 		}
 	}
 	else
 	{
-		reloadTimer = 0;
+		reloadTimer_ = 0;
 	}
 
-	UpdateGroundAlignment(transform_,local_velocity_);
+	UpdateGroundAlignment(transform_,localVelocity_);
 
 	UpdateTurret();
 
@@ -108,9 +108,9 @@ void TankBody::Update()
 
 	if (Input::IsMouseButtonDown(0))
 	{
-		if (!isReloading)
+		if (!isReloading_)
 		{
-			isReloading = true;
+			isReloading_ = true;
 			Fire();
 		}
 	}
@@ -139,7 +139,7 @@ void TankBody::OnCollision(GameObject* pTarget)
 	{
 		return;
 	}
-	CalculateSlideVector(pTarget, transform_, local_velocity_, WEIGHT);
+	CalculateSlideVector(pTarget, transform_, localVelocity_, WEIGHT);
 }
 
 void TankBody::UpdateCamera()
@@ -155,9 +155,9 @@ void TankBody::UpdateCamera()
 	vCam = XMVector3TransformCoord(vCam, matRot);
 	XMStoreFloat3(&camPos, vPos + vCam);
 	Camera::SetPosition(camPos);
-	XMVECTOR local_velocity_eaget = { 0.0f,1.0f,5.0f,0 };
-	local_velocity_eaget = XMVector3TransformCoord(local_velocity_eaget, matRot);
-	XMStoreFloat3(&teagetPos, vPos + local_velocity_eaget);
+	XMVECTOR localVelocity_eaget = { 0.0f,1.0f,5.0f,0 };
+	localVelocity_eaget = XMVector3TransformCoord(localVelocity_eaget, matRot);
+	XMStoreFloat3(&teagetPos, vPos + localVelocity_eaget);
 	Camera::SetTarget(teagetPos);
 }
 
@@ -223,103 +223,103 @@ void TankBody::UpdateMove()
 	
 	if (Input::IsKey(DIK_A))
 	{
-		if (yaw_speed_ > -ROTATE_ROTATION_Y_MAX_SPEED)
+		if (yawSpeed_ > -ROTATE_ROTATION_Y_MAX_SPEED)
 		{
-			yaw_speed_ -= rotSpeed;
+			yawSpeed_ -= ROT_SPEED;
 		}
 	}
 	else if (Input::IsKey(DIK_D))
 	{
-		if (yaw_speed_ < ROTATE_ROTATION_Y_MAX_SPEED)
+		if (yawSpeed_ < ROTATE_ROTATION_Y_MAX_SPEED)
 		{
-			yaw_speed_ += rotSpeed;
+			yawSpeed_ += ROT_SPEED;
 		}
 	}
 	else
 	{
-		if (yaw_speed_ > 0.01f)
+		if (yawSpeed_ > 0.01f)
 		{
-			yaw_speed_ -= rotSpeed;
+			yawSpeed_ -= ROT_SPEED;
 		}
-		else if (yaw_speed_ < -0.01f)
+		else if (yawSpeed_ < -0.01f)
 		{
-			yaw_speed_ += rotSpeed;
+			yawSpeed_ += ROT_SPEED;
 		}
 		else
 		{
-			yaw_speed_ = 0.0f;
+			yawSpeed_ = 0.0f;
 		}
 	}
-	transform_.rotate_.y += yaw_speed_;
+	transform_.rotate_.y += yawSpeed_;
 
-	XMFLOAT3 local_velocity_f;
-	XMStoreFloat3(&local_velocity_f, local_velocity_);
+	XMFLOAT3 localVelocity_f;
+	XMStoreFloat3(&localVelocity_f, localVelocity_);
 
 	if (Input::IsKey(DIK_W))
 	{
-		if (local_velocity_f.z < ACCELERTION_MAX)
+		if (localVelocity_f.z < ACCELERTION_MAX)
 		{
-			local_velocity_ += XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
+			localVelocity_ += XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
 		}
 	}
 	else if (Input::IsKey(DIK_S))
 	{
-		if (local_velocity_f.z > -BACK_ACCELERTION_MAX)
+		if (localVelocity_f.z > -BACK_ACCELERTION_MAX)
 		{
-			local_velocity_ -= XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
+			localVelocity_ -= XMVectorSet(0.0f, 0.0f, ACCELERATION, 0.0f);
 		}
 	}
 	else
 	{
-		if (local_velocity_f.z > 0.01f)
+		if (localVelocity_f.z > 0.01f)
 		{
-			local_velocity_ -= XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
+			localVelocity_ -= XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
 		}
-		else if (local_velocity_f.z < -0.01f)
+		else if (localVelocity_f.z < -0.01f)
 		{
-			local_velocity_ += XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
+			localVelocity_ += XMVectorSet(0.0f, 0.0f, DECELERATION, 0.0f);
 		}
 		else
 		{
-			local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+			localVelocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 		}
 	}
-	XMStoreFloat3(&local_velocity_f, local_velocity_);
-	if (local_velocity_f.x > 0.01f)
+	XMStoreFloat3(&localVelocity_f, localVelocity_);
+	if (localVelocity_f.x > 0.01f)
 	{
-		local_velocity_ -= XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
+		localVelocity_ -= XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
-	else if (local_velocity_f.x < -0.01f)
+	else if (localVelocity_f.x < -0.01f)
 	{
-		local_velocity_ += XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
+		localVelocity_ += XMVectorSet(DECELERATION, 0.0f, 0.0f, 0.0f);
 	}
 	if (Input::IsKey(DIK_LSHIFT))
 	{
-		if (!isBoost && !isReloading)
+		if (!isBoost_ && !isReloading_)
 		{
-			isBoost = true;
-			isReloading = true;
+			isBoost_ = true;
+			isReloading_ = true;
 		}
 	}
-	if (isBoost)
+	if (isBoost_)
 	{
-		local_velocity_ += XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
-		boostTimer += Timer::GetDeltaTime();
-		if (boostTimer > BOOST_TIME)
+		localVelocity_ += XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
+		boostTimer_ += Timer::GetDeltaTime();
+		if (boostTimer_ > BOOST_TIME)
 		{
-			isBoost = false;
-			boostTimer = 0;
+			isBoost_ = false;
+			boostTimer_ = 0;
 		}
 	}
 	else
 	{
-		XMStoreFloat3(&local_velocity_f, local_velocity_);
-		if (local_velocity_f.z > ACCELERTION_MAX)
+		XMStoreFloat3(&localVelocity_f, localVelocity_);
+		if (localVelocity_f.z > ACCELERTION_MAX)
 		{
-			local_velocity_ -= XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
+			localVelocity_ -= XMVectorSet(0.0f, 0.0f, ACCELERATION * BOOST_ANGLE, 0.0f);
 		}
 	}
 
-	transform_.position_ = CalculateNextPosition(transform_, local_velocity_);
+	transform_.position_ = CalculateNextPosition(transform_, localVelocity_);
 }
 
