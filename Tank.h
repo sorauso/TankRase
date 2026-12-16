@@ -22,7 +22,8 @@ public:
 	void OnCollision(GameObject* pTarget) override;
 private:
 	int hModel_;
-	XMFLOAT3 turret_rotation_;
+	XMFLOAT3 turretRotation_;
+	XMFLOAT3 mouceRotation_;
 	XMVECTOR separationVector = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 	float CanomPith = 0;
 

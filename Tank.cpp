@@ -38,7 +38,7 @@ namespace
 	const float MAX_BARREL_DEPRESSION_ANGLE = 10.0f;
 
 	// 砲塔の旋回速度
-	const float TURRET_ROTATION_SPEED = 0.5f;
+	const float turretRotation_SPEED = 0.5f;
 
 	const float floatMAX_TURRET_TRAVERSE_ANGLE = 180;
 }
@@ -65,7 +65,8 @@ void TankBody::Initialize()
 	verticalVelocity = 0.0f;
 	verticalVelocityMax = 10.0f;
 	transform_.scale_ = XMFLOAT3(0.02, 0.02, 0.02);
-	turret_rotation_ = XMFLOAT3(0,0,0);
+	turretRotation_ = XMFLOAT3(0,0,0);
+	mouceRotation_ = XMFLOAT3(0, 0, 0);
 	local_velocity_ = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 	yaw_speed_ = 0;
 	settings_ = VehicleSettings(ROTATE_ROTATION_Y_MAX_SPEED, ACCELERATION, DECELERATION, ACCELERTION_MAX, BACK_ACCELERTION_MAX, WEIGHT);
@@ -143,9 +144,9 @@ void TankBody::OnCollision(GameObject* pTarget)
 
 void TankBody::UpdateCamera()
 {
-	const float pitch = XMConvertToRadians(turret_rotation_.x * CAMERA_PITH_ANGLE);
-	const float yaw = XMConvertToRadians(transform_.rotate_.y + turret_rotation_.y);
-	const float roll = XMConvertToRadians(turret_rotation_.z);
+	const float pitch = XMConvertToRadians(mouceRotation_.x * CAMERA_PITH_ANGLE);
+	const float yaw = XMConvertToRadians(transform_.rotate_.y + mouceRotation_.y);
+	const float roll = XMConvertToRadians(mouceRotation_.z);
 	XMMATRIX matRot = XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
 	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
 	XMFLOAT3 camPos;
@@ -162,71 +163,39 @@ void TankBody::UpdateCamera()
 
 void TankBody::UpdateTurret()
 {
+	XMFLOAT3 mouseMove = Input::GetMouseMove();
 
-	if (Input::IsKey(DIK_LEFT))
+	mouceRotation_.y += mouseMove.x * 0.2f;
+	mouceRotation_.x += mouseMove.y * 0.2f;
+
+	if (mouceRotation_.y < turretRotation_.y)
 	{
-		turret_rotation_.y -= TURRET_ROTATION_SPEED;
-		if (turret_rotation_.y <= -floatMAX_TURRET_TRAVERSE_ANGLE)
+		turretRotation_.y -= turretRotation_SPEED;
+	}
+	else if (mouceRotation_.y > turretRotation_.y)
+	{
+		turretRotation_.y += turretRotation_SPEED;
+	}
+
+	if (mouceRotation_.x < turretRotation_.x)
+	{
+		turretRotation_.x -= BARREL_ELEVATION_SPEED;
+		if (turretRotation_.x <= -MAX_BARREL_ELEVATION_ANGLE)
 		{
-			turret_rotation_.y = -floatMAX_TURRET_TRAVERSE_ANGLE;
+			turretRotation_.x = -MAX_BARREL_ELEVATION_ANGLE;
 		}
 	}
-	else if (Input::IsKey(DIK_RIGHT))
+	else if (mouceRotation_.x > turretRotation_.x)
 	{
-		turret_rotation_.y += TURRET_ROTATION_SPEED;
-		if (turret_rotation_.y >= floatMAX_TURRET_TRAVERSE_ANGLE)
+		turretRotation_.x += BARREL_ELEVATION_SPEED;
+		if (turretRotation_.x >= MAX_BARREL_DEPRESSION_ANGLE)
 		{
-			turret_rotation_.y = floatMAX_TURRET_TRAVERSE_ANGLE;
+			turretRotation_.x = MAX_BARREL_DEPRESSION_ANGLE;
 		}
 	}
-	else
-	{
-		if (turret_rotation_.y >= 0.1f)
-		{
-			turret_rotation_.y -= TURRET_ROTATION_SPEED;
-		}
-		else if (turret_rotation_.y <= -0.1f)
-		{
-			turret_rotation_.y += TURRET_ROTATION_SPEED;
-		}
-		else
-		{
-			turret_rotation_.y = 0.0;
-		}
-	}
-	if (Input::IsKey(DIK_DOWN))
-	{
-		turret_rotation_.x -= BARREL_ELEVATION_SPEED;
-		if (turret_rotation_.x <= -MAX_BARREL_ELEVATION_ANGLE)
-		{
-			turret_rotation_.x = -MAX_BARREL_ELEVATION_ANGLE;
-		}
-	}
-	else if (Input::IsKey(DIK_UP))
-	{
-		turret_rotation_.x += BARREL_ELEVATION_SPEED;
-		if (turret_rotation_.x >= MAX_BARREL_DEPRESSION_ANGLE)
-		{
-			turret_rotation_.x = MAX_BARREL_DEPRESSION_ANGLE;
-		}
-	}
-	else
-	{
-		if (turret_rotation_.x >= 0.1f)
-		{
-			turret_rotation_.x -= BARREL_ELEVATION_SPEED;
-		}
-		else if (turret_rotation_.x <= -0.1f)
-		{
-			turret_rotation_.x += BARREL_ELEVATION_SPEED;
-		}
-		else
-		{
-			turret_rotation_.x = 0.0;
-		}
-	}
-	Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turret_rotation_.x, 0, 0));
-	Model::RotationBonePosition(hModel_, "Head", XMFLOAT3(0, turret_rotation_.y, 0));
+
+	Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turretRotation_.x, 0, 0));
+	Model::RotationBonePosition(hModel_, "Head", XMFLOAT3(0, turretRotation_.y, 0));
 }
 
 void TankBody::Fire()

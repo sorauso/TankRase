@@ -40,7 +40,7 @@ void Car::Initialize()
 	const float rot = ((rand() % 50) + 10) * 0.001f;
 	const float AC = ((rand() % 15) + 1) * 0.001f;
 	const float DEC = ((rand() % 15) + 1) * 0.001f;
-	const float AC_MAX = ((rand() % 1500) + 2000) * 0.001f;
+	const float AC_MAX = ((rand() % 1500) + 3000) * 0.001f;
 	const float B_MAX = ((rand() % 500) + 500) * 0.001f;
 	const float VW = ((rand() % 500) + 500) * 0.001f;
 	settings_ = VehicleSettings(rot, AC, DEC, AC_MAX,B_MAX,VW);
