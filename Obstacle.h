@@ -24,5 +24,6 @@ public:
 private:
 	int hModel_;
 	int initialUpdateCount_;
+	bool onGround_;
 };
 

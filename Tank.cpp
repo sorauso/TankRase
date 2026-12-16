@@ -106,7 +106,7 @@ void TankBody::Update()
 
 	UpdateMove();
 
-	if (Input::IsKeyDown(DIK_SPACE))
+	if (Input::IsMouseButtonDown(0))
 	{
 		if (!isReloading)
 		{
