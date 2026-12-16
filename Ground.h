@@ -31,6 +31,6 @@ public:
 	int GetModelHundle() { return hModel_; }
 private:
 	int hModel_;
-
+	int hFanModel_;
 };
 
