@@ -38,6 +38,12 @@ public:
 	//開放
 	void Release() override;
 	float GetLandmarkdirection();
+	XMFLOAT3 GetLocalVelocity() {
+		XMFLOAT3 ret;
+		XMStoreFloat3(&ret, localVelocity_);
+		return ret;
+	}
+
 protected:
 	void UpdateGroundAlignment(Transform& tra, XMVECTOR& ret);
 	void CalculateSlideVector(GameObject* terget, Transform mytf, XMVECTOR& ret,float mass);

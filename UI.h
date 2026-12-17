@@ -1,5 +1,7 @@
 #pragma once
 #include "Engine\GameObject.h"
+#include "Engine/Text.h"
+
 class UI:
 	public GameObject
 {
@@ -21,5 +23,6 @@ public:
 	void OnCollision(GameObject* pTarget) override;
 private:
 	int hImage_;
+	Text* text_;
 };
 

@@ -77,6 +77,10 @@ void Landmark::OnCollision(GameObject* pTarget)
 	{
 		return;
 	}
+	if (pAcquisitionCar_->GetObjectName() == "Obstacle")
+	{
+		return;
+	}
 	KillMe();
 }
 

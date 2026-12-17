@@ -20,6 +20,9 @@ public:
 	//開放
 	void Release() override;
 	void OnCollision(GameObject* pTarget) override;
+	bool GetOnFire() {
+		return !isReloading_;
+	}
 private:
 	int hModel_;
 	XMFLOAT3 turretRotation_;

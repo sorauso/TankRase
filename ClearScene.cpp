@@ -6,10 +6,14 @@
 #include "Engine/Model.h"
 #include "Engine/Camera.h"
 #include "Engine/GameData.h"
+#include "Engine/Text.h"
+
 namespace
 {
 	const float SCENE_CHANGE_INPUT_DELAY_FRAMES = 0.5f;
 	float counter = 0;
+	Text* text;
+	std::vector<int> landmarkOwners_;
 }
 
 ClearScene::ClearScene(GameObject* parent)
@@ -31,19 +35,17 @@ void ClearScene::Initialize()
 	Camera::SetPosition(XMFLOAT3(0, 170, 0));
 	Camera::SetTarget(XMFLOAT3(-150, 0, 270));
 
+	text = new Text;
+	text->Initialize();
+
 	GameData* gameData = (GameData*)this->GetParent()->GetParent()->FindChildObject("GameData");
-	std::vector<int> landmarkOwners_;
 	landmarkOwners_ = gameData->GetLandmarkOwners();
-	for (int i = 0;i < landmarkOwners_.size();i++)
-	{
-		char buf[256];
-		sprintf_s(buf, "%d\n", landmarkOwners_[i]);
-		OutputDebugStringA(buf);
-	}
 }
 
 void ClearScene::Update()
 {
+
+
 	counter += Timer::GetDeltaTime();
 	if (counter > SCENE_CHANGE_INPUT_DELAY_FRAMES)
 	{
@@ -64,6 +66,14 @@ void ClearScene::Draw()
 
 	Model::SetTransform(hModel_, tankTransform_);
 	Model::Draw(hModel_);
+
+	for (int i = 0;i < landmarkOwners_.size();i++)
+	{
+		char buf[256];
+		sprintf_s(buf, "%d\n", landmarkOwners_[i]);
+		text->Draw(1000, 50 + 30 * i, buf);
+	}
+
 }
 
 void ClearScene::Release()

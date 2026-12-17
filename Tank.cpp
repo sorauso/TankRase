@@ -19,13 +19,13 @@ namespace
 
 	const float ACCELERATION = 0.01f;
 	const float DECELERATION = 0.01f;
-	const float ACCELERTION_MAX = 4.0f;
+	const float ACCELERTION_MAX = 3.0f;
 	const float BACK_ACCELERTION_MAX = 0.8f;
 	const float ROTATE_ROTATION_Y_MAX_SPEED = 1.5f;
 	const float CAMERA_PITH_ANGLE = 0.8f;
 	const float BOOST_ANGLE = 4;
 	const float BOOST_TIME = 1.0f;
-	const float RELOAD_TIME = 5.0f;
+	const float RELOAD_TIME = 3.0f;
 	const float WEIGHT = 20;
 
 	// 砲身の仰俯角の回転速度
@@ -168,16 +168,20 @@ void TankBody::UpdateTurret()
 	mouceRotation_.y += mouseMove.x * 0.2f;
 	mouceRotation_.x += mouseMove.y * 0.2f;
 
-	if (mouceRotation_.y < turretRotation_.y)
+	if (mouceRotation_.y <= turretRotation_.y - 0.5f)
 	{
 		turretRotation_.y -= turretRotation_SPEED;
 	}
-	else if (mouceRotation_.y > turretRotation_.y)
+	else if (mouceRotation_.y >= turretRotation_.y + 0.5f)
 	{
 		turretRotation_.y += turretRotation_SPEED;
 	}
+	else
+	{
+		mouceRotation_.y = turretRotation_.y;
+	}
 
-	if (mouceRotation_.x < turretRotation_.x)
+	if (mouceRotation_.x <= turretRotation_.x - 0.5f)
 	{
 		turretRotation_.x -= BARREL_ELEVATION_SPEED;
 		if (turretRotation_.x <= -MAX_BARREL_ELEVATION_ANGLE)
@@ -185,13 +189,17 @@ void TankBody::UpdateTurret()
 			turretRotation_.x = -MAX_BARREL_ELEVATION_ANGLE;
 		}
 	}
-	else if (mouceRotation_.x > turretRotation_.x)
+	else if (mouceRotation_.x >= turretRotation_.x + 0.5f)
 	{
 		turretRotation_.x += BARREL_ELEVATION_SPEED;
 		if (turretRotation_.x >= MAX_BARREL_DEPRESSION_ANGLE)
 		{
 			turretRotation_.x = MAX_BARREL_DEPRESSION_ANGLE;
 		}
+	}
+	else
+	{
+		mouceRotation_.x = turretRotation_.x;
 	}
 
 	Model::RotationBonePosition(hModel_, "Under", XMFLOAT3(turretRotation_.x, 0, 0));
@@ -297,8 +305,8 @@ void TankBody::UpdateMove()
 	{
 		if (!isBoost_ && !isReloading_)
 		{
-			isBoost_ = true;
-			isReloading_ = true;
+			//isBoost_ = true;
+			//isReloading_ = true;
 		}
 	}
 	if (isBoost_)
