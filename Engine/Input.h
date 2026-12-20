@@ -70,10 +70,14 @@ namespace Input
 	//戻値：X,Y マウスの移動量　／　Z,ホイールの回転量
 	XMFLOAT3 GetMouseMove();
 
+	//マウスを画面中央に固定する処理（毎フレーム呼んでね）
 	void StopMouseUpdate();
+
+	//マウスを画面中央に固定する
 	void StopMouse();
+
+	//マウスの固定を解除する
 	void StertMouse();
-	bool GetStopMouse();
 
 
 	///////////////////////////　コントローラー　//////////////////////////////////

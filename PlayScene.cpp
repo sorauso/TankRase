@@ -33,7 +33,7 @@ void PlayScene::Initialize()
 	for (int i = 0;i < 40;i++)
 	{
 		Car* car = Instantiate<Car>(this);
-		car->Setcar_number_(i+1);
+		car->SetcarNumber(i+1);
 	}
 	for (int i = 0;i < 10;i++)
 	{

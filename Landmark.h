@@ -20,7 +20,10 @@ public:
 	//開放
 	void Release() override;
 
+	//地形の傾斜に合わせてランドマークの姿勢と高さを調整
 	void RotationGroud();
+
+	//接触判定
 	void OnCollision(GameObject* pTarget) override;
 private:
 	int hModel_;

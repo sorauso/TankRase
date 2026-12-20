@@ -103,7 +103,7 @@ void Car::Release()
 {
 }
 
-void Car::Setcar_number_(int num)
+void Car::SetcarNumber(int num)
 {
 	carNumber_ = num;
 }

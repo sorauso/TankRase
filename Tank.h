@@ -19,7 +19,12 @@ public:
 
 	//開放
 	void Release() override;
+
+	//接触判定
 	void OnCollision(GameObject* pTarget) override;
+	
+	//砲撃可能か取得
+	//戻り値：装填中でなければtrue
 	bool GetOnFire() {
 		return !isReloading_;
 	}
@@ -35,9 +40,9 @@ private:
 	float reloadTimer_ = 0.0f;
 	bool isReloading_ = false;
 private:
-	void UpdateCamera();
-	void UpdateTurret();  // 砲塔の動きを更新
-	void Fire();    // 射撃処理を更新
-	void UpdateMove();    // 移動処理を更新
+	void UpdateCamera();    //戦車の位置とマウス操作に応じてカメラを更新
+	void UpdateTurret();    // 砲塔の動きを更新
+	void Fire();			// 射撃処理を更新
+	void UpdateMove();      // 移動処理を更新
 };
 
