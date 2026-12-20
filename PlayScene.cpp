@@ -48,6 +48,7 @@ void PlayScene::Initialize()
 		ob->SetPosition(XMFLOAT3(-245 + rand() % (245 * 2), 0, -245 + rand() % (245 * 2)));
 		ob->SetScale(XMFLOAT3(0.5f, 5, 0.5f));
 	}
+
 }
 
 void PlayScene::Update()

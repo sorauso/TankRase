@@ -70,6 +70,11 @@ namespace Input
 	//戻値：X,Y マウスの移動量　／　Z,ホイールの回転量
 	XMFLOAT3 GetMouseMove();
 
+	void StopMouseUpdate();
+	void StopMouse();
+	void StertMouse();
+	bool GetStopMouse();
+
 
 	///////////////////////////　コントローラー　//////////////////////////////////
 	//コントローラーのボタンが押されているか調べる

@@ -19,6 +19,7 @@ namespace Input
 	DIMOUSESTATE mouseState_;				//マウスの状態
 	DIMOUSESTATE prevMouseState_;			//前フレームのマウスの状態
 	POINT mousePos_;							//マウスカーソルの位置
+	bool isStopMouse_;
 
 	//コントローラー
 	const int MAX_PAD_NUM = 4;
@@ -47,6 +48,8 @@ namespace Input
 		pDInput_->CreateDevice(GUID_SysMouse, &pMouseDevice_, nullptr);
 		pMouseDevice_->SetDataFormat(&c_dfDIMouse);
 		pMouseDevice_->SetCooperativeLevel(hWnd_, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+
+		isStopMouse_ = false;
 	}
 
 
@@ -58,11 +61,6 @@ namespace Input
 		memcpy(prevKeyState_, keyState_, sizeof(keyState_));
 		pKeyDevice_->GetDeviceState(sizeof(keyState_), &keyState_);
 
-		//マウス
-		pMouseDevice_->Acquire();
-		memcpy(&prevMouseState_, &mouseState_, sizeof(mouseState_));
-		pMouseDevice_->GetDeviceState(sizeof(mouseState_), &mouseState_);
-
 		//コントローラー
 		for (int i = 0; i < MAX_PAD_NUM; i++)
 		{
@@ -70,6 +68,19 @@ namespace Input
 			XInputGetState(i, &controllerState_[i]);
 		}
 
+		if (isStopMouse_)
+		{
+			//マウス
+			pMouseDevice_->Acquire();
+			memcpy(&prevMouseState_, &mouseState_, sizeof(mouseState_));
+			pMouseDevice_->GetDeviceState(sizeof(mouseState_), &mouseState_);
+			StopMouseUpdate();
+			ShowCursor(FALSE);
+		}
+		else
+		{
+			ShowCursor(TRUE);
+		}
 	}
 
 
@@ -177,6 +188,31 @@ namespace Input
 	{
 		XMFLOAT3 result = XMFLOAT3((float)mouseState_.lX, (float)mouseState_.lY, (float)mouseState_.lZ);
 		return result;
+	}
+
+	void StopMouseUpdate()
+	{
+		//マウスの固定
+		RECT rect;
+		GetClientRect(hWnd_, &rect);
+
+		POINT center;
+		center.x = (rect.right - rect.left) / 2;
+		center.y = (rect.bottom - rect.top) / 2;
+
+		ClientToScreen(hWnd_, &center);
+
+		SetCursorPos(center.x, center.y);
+	}
+
+	void StopMouse()
+	{
+		isStopMouse_ = true;
+	}
+
+	void StertMouse()
+	{
+		isStopMouse_ = false;
 	}
 
 

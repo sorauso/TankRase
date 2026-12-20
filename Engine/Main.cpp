@@ -157,6 +157,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				Sleep(1);
 			}
 			timeEndPeriod(1);	//時間計測の制度を戻す
+
+			if(Input::IsKey(DIK_ESCAPE))
+			{
+				break;
+			}
 		}
 	}
 
@@ -233,7 +238,17 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	case WM_DESTROY:
 		PostQuitMessage(0);	//プログラム終了
 		return 0;
-
+	case WM_LBUTTONDOWN:
+		// ゲーム画面内をクリックした
+		Input::StopMouse();
+		break;
+	case WM_ACTIVATEAPP:
+		if (wParam == FALSE)
+		{
+			// 裏画面に移動した
+			Input::StertMouse();
+		}
+		break;
 	//マウスが動いた
 	case WM_MOUSEMOVE:
 		Input::SetMousePosition(LOWORD(lParam), HIWORD(lParam));
