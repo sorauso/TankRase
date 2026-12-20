@@ -36,10 +36,6 @@ void LandmarkMother::Release()
 {
 }
 
-void LandmarkMother::OnCollision(GameObject* pTarget)
-{
-}
-
 void LandmarkMother::MakeNextLandmark()
 {
 	if (counter_ > positionListMax)

@@ -11,6 +11,8 @@ namespace
 	const float DESTROI_TIME = 0.2f;
 	const float EXPLOSION_ENABLE_DELAY_FRAMES = 0.01f;
 	const float GRAVITY = 0.005f;
+	const float EXPLOSION_RADIUS = 10.0f;
+	const float EXPLOSION_MODEL_SCALE = 10.0f;
 }
 
 Bullet::Bullet(GameObject* parent)
@@ -64,7 +66,7 @@ void Bullet::Update()
 	{
 		if (OnProjectileImpact())
 		{
-			SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 10.0f);
+			SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), EXPLOSION_RADIUS);
 			AddCollider(collision);
 			isExploding_ = true;
 		}
@@ -80,7 +82,7 @@ void Bullet::Draw()
 	if (isExploding_)
 	{
 		Transform expTransform = transform_;
-		expTransform.scale_ = XMFLOAT3(10,10,10);
+		expTransform.scale_ = XMFLOAT3(EXPLOSION_MODEL_SCALE, EXPLOSION_MODEL_SCALE, EXPLOSION_MODEL_SCALE);
 		Model::SetTransform(hExplosionModel_, expTransform);
 		Model::Draw(hExplosionModel_);
 	}

@@ -27,20 +27,15 @@ namespace
 	const float BOOST_TIME = 1.0f;
 	const float RELOAD_TIME = 3.0f;
 	const float WEIGHT = 20;
-
-	// 砲身の仰俯角の回転速度
 	const float BARREL_ELEVATION_SPEED = 0.5f;
-
-	// 最大仰角
 	const float MAX_BARREL_ELEVATION_ANGLE = 20.0f;
-
-	// 最大俯角
 	const float MAX_BARREL_DEPRESSION_ANGLE = 10.0f;
-
-	// 砲塔の旋回速度
 	const float turretRotation_SPEED = 0.5f;
-
 	const float floatMAX_TURRET_TRAVERSE_ANGLE = 180;
+	const XMVECTOR CAMERA_OFFSET = {0.0f, 3.0f, -5.0f, 0};
+	const XMVECTOR CAMERA_TARGET_OFFSET = { 0.0f,1.0f,5.0f,0 };
+	const float MOUSE_SENSITIVITY = 0.2f;
+	const float AIM_ANGLE_TOLERANCE = 0.5f;
 }
 
 TankBody::TankBody(GameObject* parent)
@@ -151,11 +146,11 @@ void TankBody::UpdateCamera()
 	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
 	XMFLOAT3 camPos;
 	XMFLOAT3 teagetPos;
-	XMVECTOR vCam = { 0.0f,3.0f,-5.0f,0 };
+	XMVECTOR vCam = CAMERA_OFFSET;
 	vCam = XMVector3TransformCoord(vCam, matRot);
 	XMStoreFloat3(&camPos, vPos + vCam);
 	Camera::SetPosition(camPos);
-	XMVECTOR localVelocity_eaget = { 0.0f,1.0f,5.0f,0 };
+	XMVECTOR localVelocity_eaget = CAMERA_TARGET_OFFSET;
 	localVelocity_eaget = XMVector3TransformCoord(localVelocity_eaget, matRot);
 	XMStoreFloat3(&teagetPos, vPos + localVelocity_eaget);
 	Camera::SetTarget(teagetPos);
@@ -165,14 +160,14 @@ void TankBody::UpdateTurret()
 {
 	XMFLOAT3 mouseMove = Input::GetMouseMove();
 
-	mouceRotation_.y += mouseMove.x * 0.2f;
-	mouceRotation_.x += mouseMove.y * 0.2f;
+	mouceRotation_.y += mouseMove.x * MOUSE_SENSITIVITY;
+	mouceRotation_.x += mouseMove.y * MOUSE_SENSITIVITY;
 
-	if (mouceRotation_.y <= turretRotation_.y - 0.5f)
+	if (mouceRotation_.y <= turretRotation_.y - AIM_ANGLE_TOLERANCE)
 	{
 		turretRotation_.y -= turretRotation_SPEED;
 	}
-	else if (mouceRotation_.y >= turretRotation_.y + 0.5f)
+	else if (mouceRotation_.y >= turretRotation_.y + AIM_ANGLE_TOLERANCE)
 	{
 		turretRotation_.y += turretRotation_SPEED;
 	}
@@ -181,7 +176,7 @@ void TankBody::UpdateTurret()
 		mouceRotation_.y = turretRotation_.y;
 	}
 
-	if (mouceRotation_.x <= turretRotation_.x - 0.5f)
+	if (mouceRotation_.x <= turretRotation_.x - AIM_ANGLE_TOLERANCE)
 	{
 		turretRotation_.x -= BARREL_ELEVATION_SPEED;
 		if (turretRotation_.x <= -MAX_BARREL_ELEVATION_ANGLE)
@@ -189,7 +184,7 @@ void TankBody::UpdateTurret()
 			turretRotation_.x = -MAX_BARREL_ELEVATION_ANGLE;
 		}
 	}
-	else if (mouceRotation_.x >= turretRotation_.x + 0.5f)
+	else if (mouceRotation_.x >= turretRotation_.x + AIM_ANGLE_TOLERANCE)
 	{
 		turretRotation_.x += BARREL_ELEVATION_SPEED;
 		if (turretRotation_.x >= MAX_BARREL_DEPRESSION_ANGLE)

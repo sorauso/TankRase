@@ -20,6 +20,7 @@ public:
 	//開放
 	void Release() override;
 
+	//地形の傾斜に合わせて障害物の姿勢と高さを調整
 	void RotationGroud();
 private:
 	int hModel_;

@@ -827,7 +827,7 @@ int FbxParts::BuildBVHNode(int stert, int count)
 	if (dist.x >= dist.y && dist.x >= dist.z)
 	{
 		std::sort(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.x < b.center.x; });
-	}
+	} 
 	else if (dist.y >= dist.x && dist.y >= dist.z)
 	{
 		std::sort(begin, end, [](const BVHPolygon& a, const BVHPolygon& b) {return a.center.y < b.center.y; });
@@ -843,7 +843,7 @@ int FbxParts::BuildBVHNode(int stert, int count)
 	push.polygonStart = stert;
 	push.polygonCount = count;
 
-	//↓ここマジックナンバー
+	//↓ここマジックナンバー(分割が終わる条件のAABB内のポリゴン数)
 	if (push.polygonCount <= 20)
 	{
 		push.leftIndex = -1;

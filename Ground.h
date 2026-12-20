@@ -28,7 +28,7 @@ public:
 	void Release() override;
 public:
 	//指定位置から地形をレイ判定し、地表の情報を取得
-	//引数：判定開始位置、レイの方向
+	//引数：判定開始位置（Y座標は0に補正）、レイの方向
 	//戻り値：衝突の有無、距離、地表の法線情報
 	GroundHit SampleSurface(const XMFLOAT3& position,const XMFLOAT3& velocity);
 

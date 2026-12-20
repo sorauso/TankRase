@@ -109,12 +109,12 @@ namespace Model
 	XMMATRIX GetMatrix(int handle);
 
 
-	//レイキャスト（レイを飛ばして当たり判定）　※未実装
+	//レイキャスト（レイを飛ばして当たり判定）
 	//引数：handle	判定したいモデルの番号
 	//引数：data	必要なものをまとめたデータ
 	void RayCast(int handle, RayCastData *data);
 
-	//BVHを使った軽量なレイキャスト（レイを飛ばして当たり判定）　※未実装
+	//BVHを使った軽量なレイキャスト（レイを飛ばして当たり判定）
 	//引数：handle	判定したいモデルの番号
 	//引数：data	必要なものをまとめたデータ
 	void BVHRayCast(int handle, RayCastData* data);

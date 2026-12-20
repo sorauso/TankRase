@@ -19,6 +19,9 @@ namespace
 	constexpr float TANK_COLLISION_REPULSION_FORCE = 0.02f;
 	constexpr int STAET_ANGLE = 5;
 	constexpr float MAX_ANGLE = 1.5f;
+
+	constexpr int KNOCKBACK_VERTICAL_OFFSET = 10;
+	constexpr float KNOCKBACK_SCALE = 0.1f;
 }
 
 Car::Car(GameObject* parent)
@@ -77,13 +80,13 @@ void Car::Update()
 		if (isHitExplosion_)
 		{
 			XMFLOAT3 tPosF3 = hitTarget_->GetPosition();
-			tPosF3.y = tPosF3.y - 10;
+			tPosF3.y = tPosF3.y - KNOCKBACK_VERTICAL_OFFSET;
 			XMVECTOR tPosVC = XMLoadFloat3(&tPosF3);
 			XMVECTOR myPosVC = XMLoadFloat3(&transform_.position_);
 			XMVECTOR vecT = myPosVC - tPosVC;
 			vecT = XMVector3Normalize(vecT);
 			myPosVC = vecT * EXPLOSION_KNOCKBACK_FORCE * Timer::GetDeltaTime();
-			myPosVC *= 0.1f;
+			myPosVC *= KNOCKBACK_SCALE;
 			localVelocity_ += myPosVC;
 		}
 	}

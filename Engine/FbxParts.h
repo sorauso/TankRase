@@ -203,9 +203,18 @@ public:
 	//BVHを生成する
 	void BuildBVH();
 
-private: 
+private:
+	//最も長い軸に沿ってポリゴンを分割し、BVHを再帰的に構築
+	//引数：ポリゴン配列の開始位置、ポリゴン数
+	//戻り値：生成したノードのインデックス
 	int BuildBVHNode(int stert,int count);
+
+	//レイとAABBの交差判定を行い、交差した子ノードを再帰的に探索
+	//引数：レイキャスト情報、判定対象ノード
 	void RayCastAABB(RayCastData* data, const BVHNode& node);
+
+	//葉ノード内のポリゴンとレイの交差判定を行う
+	//引数：レイキャスト情報、判定対象ノード
 	void RayCastPolygon(RayCastData* data, const BVHNode& node);
 };
 
