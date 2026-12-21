@@ -113,6 +113,8 @@
     <ClCompile Include="Engine\GameData.cpp">
       <Filter>01Engine</Filter>
     </ClCompile>
+    <ClCompile Include="Obstacle.cpp" />
+    <ClCompile Include="Vehicle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -203,6 +205,11 @@
     </ClInclude>
     <ClInclude Include="Engine\Timer.h">
       <Filter>01Engine\GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Obstacle.h" />
+    <ClInclude Include="Vehicle.h" />
+    <ClInclude Include="Collider.h">
+      <Filter>01Engine</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

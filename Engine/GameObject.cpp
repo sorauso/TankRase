@@ -1,6 +1,8 @@
 #include "gameObject.h"
 #include <assert.h>
 #include "global.h"
+#include <vector>
+
 
 //コンストラクタ（親も名前もなし）
 GameObject::GameObject(void) :
@@ -337,7 +339,6 @@ void GameObject::UpdateSub()
 void GameObject::DrawSub()
 {
 	Draw();
-
 
 	//リリース時は削除
 #ifdef _DEBUG

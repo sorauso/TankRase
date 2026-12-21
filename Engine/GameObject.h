@@ -31,6 +31,9 @@ protected:
 	//衝突判定リスト
 	std::list<Collider*>	colliderList_;	
 
+	//最前面に描画するかどうか
+	bool isDrawFront;
+
 public:
 	//コンストラクタ
 	GameObject();
@@ -163,6 +166,7 @@ public:
 	void SetRotateZ(float z) { SetRotate(transform_.rotate_.x, transform_.rotate_.y, z); }
 	void SetScale(XMFLOAT3 scale) { transform_.scale_ = scale; }
 	void SetScale(float x, float y, float z) { SetScale(XMFLOAT3(x, y, z)); }
+	void SetDrawFront(bool isdrawfromt) { isDrawFront = isdrawfromt; };
 
 
 private:
