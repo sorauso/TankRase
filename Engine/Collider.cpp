@@ -3,6 +3,7 @@
 #include "GameObject.h"
 #include "Model.h"
 #include "Transform.h"
+#include "Collider.h"
 
 //コンストラクタ
 Collider::Collider():

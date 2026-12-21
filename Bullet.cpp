@@ -1,7 +1,7 @@
 #include "Bullet.h"
 #include "Engine\Model.h"
 #include "Engine/Input.h"
-#include "Engine/SphereCollider.h"
+#include "Engine/ColliderManager.h"
 #include "Ground.h"
 #include "Engine/Timer.h"
 
@@ -67,7 +67,7 @@ void Bullet::Update()
 		if (OnProjectileImpact())
 		{
 			SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), EXPLOSION_RADIUS);
-			AddCollider(collision);
+			ColliderManager::SetCollider(this, collision);
 			isExploding_ = true;
 		}
 		explosionEnableFrameTimer_ = 0;
@@ -90,6 +90,7 @@ void Bullet::Draw()
 
 void Bullet::Release()
 {
+	ColliderManager::DeleteCollider(this);
 }
 
 void Bullet::SetMoveVector(XMFLOAT3 mv)

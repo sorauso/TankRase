@@ -115,6 +115,7 @@
     </ClCompile>
     <ClCompile Include="Obstacle.cpp" />
     <ClCompile Include="Vehicle.cpp" />
+    <ClCompile Include="Engine\ColliderManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -208,7 +209,7 @@
     </ClInclude>
     <ClInclude Include="Obstacle.h" />
     <ClInclude Include="Vehicle.h" />
-    <ClInclude Include="Collider.h">
+    <ClInclude Include="Engine\ColliderManager.h">
       <Filter>01Engine</Filter>
     </ClInclude>
   </ItemGroup>

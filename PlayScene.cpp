@@ -30,7 +30,7 @@ void PlayScene::Initialize()
 	Instantiate<TankBody>(this);
 	landmarkMother = Instantiate<LandmarkMother>(this);
 	Instantiate<UI>(this);
-	for (int i = 0;i < 40;i++)
+	for (int i = 0;i < 1;i++)
 	{
 		Car* car = Instantiate<Car>(this);
 		car->SetcarNumber(i+1);
@@ -42,7 +42,7 @@ void PlayScene::Initialize()
 		ob->SetScale(XMFLOAT3(10, 2, 10));
 	}
 
-	for (int i = 0;i < 20;i++)
+	for (int i = 0;i < 100;i++)
 	{
 		Obstacle* ob = Instantiate<Obstacle>(this);
 		ob->SetPosition(XMFLOAT3(-245 + rand() % (245 * 2), 0, -245 + rand() % (245 * 2)));

@@ -3,7 +3,7 @@
 #include "Engine/Input.h"
 #include "Engine/Debug.h"
 #include "Engine/Camera.h"
-#include "Engine/SphereCollider.h"
+#include "Engine/ColliderManager.h"
 
 #include "Ground.h"
 #include "Landmark.h"
@@ -38,7 +38,7 @@ void Car::Initialize()
     hModel_ = Model::Load("Car.fbx");
     assert(hModel_ >= 0);
     SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 1.0f);
-    AddCollider(collision);
+	ColliderManager::SetCollider(this, collision);
 
 	const float rot = ((rand() % 50) + 10) * 0.001f;
 	const float AC = ((rand() % 15) + 1) * 0.001f;
@@ -104,6 +104,7 @@ void Car::Draw()
 
 void Car::Release()
 {
+	ColliderManager::DeleteCollider(this);
 }
 
 void Car::SetcarNumber(int num)

@@ -1,7 +1,7 @@
 #include "Obstacle.h"
 #include "Engine\Model.h"
 #include "Engine/Input.h"
-#include "Engine/SphereCollider.h"
+#include "Engine/ColliderManager.h"
 #include "Ground.h"
 
 Obstacle::Obstacle(GameObject* parent)
@@ -20,6 +20,9 @@ void Obstacle::Initialize()
 
 	initialUpdateCount_ = 0;
 	onGround_ = false;
+
+	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), transform_.scale_.x * 0.6f);
+	ColliderManager::SetCollider(this, collision);
 }
 
 void Obstacle::Update()
@@ -28,10 +31,8 @@ void Obstacle::Update()
 	{
 		if (initialUpdateCount_ >= 3)
 		{
-			SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), transform_.scale_.x * 0.6f);
-			AddCollider(collision);
 			RotationGroud();
-			Model::SetTransform(hModel_, transform_);
+			
 		}
 		initialUpdateCount_++;
 	}
@@ -39,11 +40,13 @@ void Obstacle::Update()
 
 void Obstacle::Draw()
 {
+	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_);
 }
 
 void Obstacle::Release()
 {
+	ColliderManager::DeleteCollider(this);
 }
 
 void Obstacle::RotationGroud()

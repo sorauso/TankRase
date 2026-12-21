@@ -1,7 +1,7 @@
 #include "Landmark.h"
 #include "Engine\Model.h"
 #include "Engine/Input.h"
-#include "Engine/SphereCollider.h"
+#include "Engine/ColliderManager.h"
 
 #include "Ground.h"
 #include "LandmarkMother.h"
@@ -22,7 +22,7 @@ void Landmark::Initialize()
 	hModel_ = Model::Load("Enemy.fbx");
 	move_ = XMFLOAT3(0, 0, 0);
 	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 10.0f);
-	AddCollider(collision);
+	ColliderManager::SetCollider(this, collision);
 
 	transform_.scale_ = XMFLOAT3(10,10,10);
 
@@ -48,6 +48,8 @@ void Landmark::Draw()
 
 void Landmark::Release()
 {
+	ColliderManager::DeleteCollider(this);
+
 	LandmarkMother* lmm = (LandmarkMother*)this->GetParent();
 	if (lmm == nullptr)
 	{

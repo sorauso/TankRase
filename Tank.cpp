@@ -3,7 +3,7 @@
 #include "Engine/Input.h"
 #include "Engine/Debug.h"
 #include "Engine/Camera.h"
-#include "Engine/SphereCollider.h"
+#include "Engine/ColliderManager.h"
 #include "Engine/Timer.h"
 
 #include "Bullet.h"
@@ -55,7 +55,7 @@ void TankBody::Initialize()
    // Instantiate<TankHead>(this);
 	transform_.position_ = XMFLOAT3(-220,0,220);
 	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 2.0f);
-	AddCollider(collision);
+	ColliderManager::SetCollider(this, collision);
 	gravity_ = 9.8f;
 	verticalVelocity_ = 0.0f;
 	verticalVelocityMax_ = 10.0f;
@@ -120,6 +120,7 @@ void TankBody::Draw()
 
 void TankBody::Release()
 {
+	ColliderManager::DeleteCollider(this);
 }
 
 

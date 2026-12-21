@@ -19,6 +19,7 @@
 #include "Audio.h"
 #include "VFX.h"
 #include "Timer.h"
+#include "ColliderManager.h"
 
 #pragma comment(lib,"Winmm.lib")
 
@@ -66,6 +67,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	Audio::Initialize();
 
 	Timer::Initialize();
+
+	ColliderManager::Initialize();
 
 	//ルートオブジェクト準備
 	//すべてのゲームオブジェクトの親となるオブジェクト
@@ -128,6 +131,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				//ルートオブジェクトのUpdateを呼んだあと、自動的に子、孫のUpdateが呼ばれる
 				pRootObject->UpdateSub();
 
+				ColliderManager::Update();
+
 				//カメラを更新
 				Camera::Update();
 
@@ -175,6 +180,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	pRootObject->ReleaseSub();
 	SAFE_DELETE(pRootObject);
 	Direct3D::Release();
+	ColliderManager::Releas();
 
 	return 0;
 }

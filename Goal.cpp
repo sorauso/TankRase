@@ -1,7 +1,7 @@
 #include "Goal.h"
 #include "Engine\Model.h"
 #include "Engine/Input.h"
-#include "Engine/SphereCollider.h"
+#include "Engine/ColliderManager.h"
 #include "PlayScene.h"
 
 #include "Ground.h"
@@ -22,7 +22,7 @@ void Goal::Initialize()
 	hModel_ = Model::Load("Enemy.fbx");
 	move_ = XMFLOAT3(0, 0, 0);
 	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), 10.0f);
-	AddCollider(collision);
+	ColliderManager::SetCollider(this, collision);
 
 	transform_.scale_ = XMFLOAT3(10, 10, 10);
 }
@@ -40,7 +40,7 @@ void Goal::Draw()
 
 void Goal::Release()
 {
-
+	ColliderManager::DeleteCollider(this);
 }
 
 void Goal::OnCollision(GameObject* pTarget)
