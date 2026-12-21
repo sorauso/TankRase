@@ -15,14 +15,17 @@ Obstacle::~Obstacle()
 
 void Obstacle::Initialize()
 {
-	hModel_ = Model::Load("Enemy.fbx");
+	hModel_ = Model::Load("Bullet.fbx");
 	assert(hModel_ >= 0);
 
 	initialUpdateCount_ = 0;
 	onGround_ = false;
 
-	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), transform_.scale_.x * 0.6f);
-	ColliderManager::SetCollider(this, collision);
+	for (int i = 0; i < 10; i++)
+	{
+		SphereCollider* collision = new SphereCollider(XMFLOAT3(i, 0, i), transform_.scale_.x * 0.6f);
+		ColliderManager::SetCollider(this, collision);
+	}
 }
 
 void Obstacle::Update()
@@ -32,7 +35,6 @@ void Obstacle::Update()
 		if (initialUpdateCount_ >= 3)
 		{
 			RotationGroud();
-			
 		}
 		initialUpdateCount_++;
 	}
@@ -40,8 +42,14 @@ void Obstacle::Update()
 
 void Obstacle::Draw()
 {
-	Model::SetTransform(hModel_, transform_);
-	Model::Draw(hModel_);
+	for (int i = 0; i < 10; i++)
+	{
+		Model::Draw(hModel_);
+		XMFLOAT3 pos = transform_.position_;
+		transform_.position_ = XMFLOAT3(pos.x + i, pos.y, pos.z + i);
+		Model::SetTransform(hModel_, transform_);
+		transform_.position_ = pos;
+	}
 }
 
 void Obstacle::Release()
