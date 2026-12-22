@@ -20,12 +20,6 @@ void Obstacle::Initialize()
 
 	initialUpdateCount_ = 0;
 	onGround_ = false;
-
-	for (int i = 0; i < 10; i++)
-	{
-		SphereCollider* collision = new SphereCollider(XMFLOAT3(i, 0, i), transform_.scale_.x * 0.6f);
-		ColliderManager::SetCollider(this, collision);
-	}
 }
 
 void Obstacle::Update()
@@ -35,6 +29,11 @@ void Obstacle::Update()
 		if (initialUpdateCount_ >= 3)
 		{
 			RotationGroud();
+			Model::SetTransform(hModel_, transform_);
+
+
+			SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0, 0), transform_.scale_.x * 0.3f);
+			ColliderManager::SetCollider(this, collision);
 		}
 		initialUpdateCount_++;
 	}
@@ -42,14 +41,7 @@ void Obstacle::Update()
 
 void Obstacle::Draw()
 {
-	for (int i = 0; i < 10; i++)
-	{
-		Model::Draw(hModel_);
-		XMFLOAT3 pos = transform_.position_;
-		transform_.position_ = XMFLOAT3(pos.x + i, pos.y, pos.z + i);
-		Model::SetTransform(hModel_, transform_);
-		transform_.position_ = pos;
-	}
+	Model::Draw(hModel_);
 }
 
 void Obstacle::Release()

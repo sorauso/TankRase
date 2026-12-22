@@ -36,11 +36,6 @@ GameObject::GameObject(GameObject * parent, const std::string& name)
 //デストラクタ
 GameObject::~GameObject()
 {
-	for (auto it = colliderList_.begin(); it != colliderList_.end(); it++)
-	{
-		SAFE_DELETE(*it);
-	}
-	colliderList_.clear();
 }
 
 // 削除するかどうか
@@ -213,73 +208,6 @@ void GameObject::KillObjectSub(GameObject * obj)
 	obj->Release();
 }
 
-
-
-//コライダー（衝突判定）を追加する
-void GameObject::AddCollider(Collider* collider)
-{
-	collider->SetGameObject(this);
-	colliderList_.push_back(collider);
-}
-
-//コライダー（衝突判定）を削除
-void GameObject::ClearCollider()
-{
-	for (auto it = colliderList_.begin(); it != colliderList_.end(); it++)
-	{
-		SAFE_DELETE(*it);
-	}
-	colliderList_.clear();
-}
-
-//衝突判定
-void GameObject::Collision(GameObject * pTarget)
-{
-	//自分同士の当たり判定はしない
-	if (pTarget == nullptr || this == pTarget)
-	{
-		return;
-	}
-
-	//自分とpTargetのコリジョン情報を使って当たり判定
-	//1つのオブジェクトが複数のコリジョン情報を持ってる場合もあるので二重ループ
-	for (auto i = this->colliderList_.begin(); i != this->colliderList_.end(); i++)
-	{
-		for (auto j = pTarget->colliderList_.begin(); j != pTarget->colliderList_.end(); j++)
-		{
-			if ((*i)->IsHit(*j))
-			{
-				//当たった
-				this->OnCollision(pTarget);
-			}
-		}
-	}
-
-	//子供がいないなら終わり
-	if (pTarget->childList_.empty())
-		return;
-
-	//子供も当たり判定
-	for (auto i = pTarget->childList_.begin(); i != pTarget->childList_.end(); i++)
-	{
-		Collision(*i);
-	}
-}
-
-
-//テスト用の衝突判定枠を表示
-void GameObject::CollisionDraw()
-{
-	Direct3D::SetShader(Direct3D::SHADER_UNLIT);
-
-	for (auto i = this->colliderList_.begin(); i != this->colliderList_.end(); i++)
-	{
-		(*i)->Draw(GetWorldPosition());
-	}
-
-	Direct3D::SetShader(Direct3D::SHADER_3D);
-}
-
 //RootJobを取得
 GameObject * GameObject::GetRootJob()
 {
@@ -312,7 +240,6 @@ int GameObject::GetDrawOrder()
 void GameObject::UpdateSub()
 {
 	Update();
-	Transform();
 
 	for (auto it = childList_.begin(); it != childList_.end(); it++)
 	{
@@ -329,8 +256,6 @@ void GameObject::UpdateSub()
 		}
 		else
 		{
-			//当たり判定
-			(*it)->Collision(GetParent());
 			it++;
 		}
 	}
@@ -340,14 +265,6 @@ void GameObject::DrawSub()
 {
 	Draw();
 
-	//リリース時は削除
-#ifdef _DEBUG
-		//コリジョンの描画
-	if (Direct3D::isDrawCollision_)
-	{
-		CollisionDraw();
-	}
-#endif
 	if (state_.needSortDraw)
 	{
 		childList_.sort([](GameObject* a, GameObject* b) {return a->GetDrawOrder() > b->GetDrawOrder(); });
@@ -362,9 +279,6 @@ void GameObject::DrawSub()
 
 void GameObject::ReleaseSub()
 {
-	//コライダーを削除
-	ClearCollider();
-
 
 	for (auto it = childList_.begin(); it != childList_.end(); it++)
 	{

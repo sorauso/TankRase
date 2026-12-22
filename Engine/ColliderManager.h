@@ -21,5 +21,6 @@ namespace ColliderManager
 
 	void Initialize();
 	void Update();
+	void Draw();
 	void Releas();
 }

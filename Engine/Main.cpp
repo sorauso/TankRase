@@ -152,6 +152,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				//エフェクトの描画
 				VFX::Draw();
 
+
+			//リリース時は削除
+			#ifdef _DEBUG
+				//コリジョンの描画
+				if (Direct3D::isDrawCollision_)
+				{
+					ColliderManager::Draw();
+				}
+			#endif
+				
+
 				//描画終了
 				Direct3D::EndDraw();
 

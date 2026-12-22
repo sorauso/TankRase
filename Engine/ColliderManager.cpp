@@ -1,6 +1,7 @@
 #include "ColliderManager.h"
 #include <vector>
 #include "Debug.h"
+#include "global.h"
 
 namespace
 {
@@ -32,9 +33,21 @@ void ColliderManager::Update()
 	Debug::Log("\n");
 }
 
+
+void ColliderManager::Draw()
+{
+	Direct3D::SetShader(Direct3D::SHADER_UNLIT);
+
+	for (auto i = colliderList_.begin(); i != colliderList_.end(); i++)
+	{
+		XMFLOAT3 pos = i->ownerPointer_->GetWorldPosition();
+		i->colliderPointer_->Draw(pos);
+	}
+	Direct3D::SetShader(Direct3D::SHADER_3D);
+}
 void ColliderManager::Releas()
 {
-	
+
 }
 
 int ColliderManager::SetCollider(GameObject* owner, Collider* collider)

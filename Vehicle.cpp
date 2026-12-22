@@ -135,10 +135,17 @@ XMFLOAT3 Vehicle::CalculateNextPosition(Transform ts, XMVECTOR local_velocity_)
 	XMMATRIX Mr = XMMatrixRotationRollPitchYaw(pitch, yaw, roll);
 	//合成ベクトルを生成
 	XMVECTOR xM = XMVector3TransformCoord(local_velocity_, Mr);
+
+
+	XMVECTOR moveDir = XMVector3Normalize(xM);
+	float slope = XMVectorGetY(moveDir);
+	xM *= 1.0f - (slope * 0.5f);
+
 	//positionをベクトルに
 	XMVECTOR pos = XMLoadFloat3(&ts.position_);
 	//positionと合成ベクトルをかけ合わせる
 	pos = XMVectorAdd(pos, XMVectorScale(xM, speed));
+
 	//出力
 	XMStoreFloat3(&output, pos);
 	if (output.x > STAGE_SIZE || output.x < -STAGE_SIZE)

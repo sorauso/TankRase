@@ -28,12 +28,6 @@ protected:
 	//オブジェクトの名前
 	std::string				objectName_;
 
-	//衝突判定リスト
-	std::list<Collider*>	colliderList_;	
-
-	//最前面に描画するかどうか
-	bool isDrawFront;
-
 public:
 	//コンストラクタ
 	GameObject();
@@ -111,24 +105,9 @@ public:
 	//子オブジェクトを全て削除
 	void KillAllChildren();
 
-
-
-	//コライダー（衝突判定）を追加する
-	void AddCollider(Collider * collider);
-
 	//何かと衝突した場合に呼ばれる（オーバーライド用）
 	//引数：pTarget	衝突した相手
 	virtual void OnCollision(GameObject* pTarget) {};
-
-	//コライダー（衝突判定）を削除
-	void ClearCollider();
-
-	//衝突判定
-	//引数：pTarget	衝突してるか調べる相手
-	void Collision(GameObject* pTarget);
-
-	//テスト用の衝突判定枠を表示
-	void CollisionDraw();
 
 	//RootJobを取得
 	GameObject* GetRootJob();
@@ -166,7 +145,6 @@ public:
 	void SetRotateZ(float z) { SetRotate(transform_.rotate_.x, transform_.rotate_.y, z); }
 	void SetScale(XMFLOAT3 scale) { transform_.scale_ = scale; }
 	void SetScale(float x, float y, float z) { SetScale(XMFLOAT3(x, y, z)); }
-	void SetDrawFront(bool isdrawfromt) { isDrawFront = isdrawfromt; };
 
 
 private:

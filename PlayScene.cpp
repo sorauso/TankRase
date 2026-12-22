@@ -35,18 +35,18 @@ void PlayScene::Initialize()
 		Car* car = Instantiate<Car>(this);
 		car->SetcarNumber(i+1);
 	}
-	for (int i = 0;i < 10;i++)
+	for (int i = 0;i < 50;i++)
 	{
 		Obstacle* ob = Instantiate<Obstacle>(this);
 		ob->SetPosition(XMFLOAT3(-245 + rand() % (245 * 2), 0, -245 + rand() % (245 * 2)));
-		ob->SetScale(XMFLOAT3(20, 10, 20));
+		ob->SetScale(XMFLOAT3(20.0f, 10, 20.0f));
 	}
 
-	for (int i = 0;i < 6;i++)
+	for (int i = 0;i < 150;i++)
 	{
 		Obstacle* ob = Instantiate<Obstacle>(this);
 		ob->SetPosition(XMFLOAT3(-245 + rand() % (245 * 2), 0, -245 + rand() % (245 * 2)));
-		ob->SetScale(XMFLOAT3(1.0f, 50, 1.0f));
+		ob->SetScale(XMFLOAT3(2.0f, 50, 2.0f));
 	}
 
 }
